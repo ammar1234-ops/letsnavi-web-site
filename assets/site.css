@@ -1,0 +1,50 @@
+/* The page around the blocks: what the Shopify theme used to provide.
+
+   The blocks in blocks/ were written to sit inside the Heritage theme, so they
+   set no font and inherit the page's. Since 11 November 2026 that font is
+   Inter, the app's face, served from assets/fonts/ (the same files
+   navi_mobile bundles, under the SIL Open Font License in OFL.txt):
+   decision 7, and Ammar Mosleh's "Change fonts where inconsistent"
+   (11 November 2026; docs/design/decisions-2026-11-11/DECISIONS.md). The
+   page colour is unchanged; decision 8 waits.
+   Every weight the blocks ask for, 400 to 800, now draws as itself; on
+   Instrument Sans 600 and 800 fell back to 700. No Google Fonts request. */
+
+@font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/Inter-Regular.ttf") format("truetype"); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 500; font-display: swap; src: url("/assets/fonts/Inter-Medium.ttf") format("truetype"); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/fonts/Inter-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 700; font-display: swap; src: url("/assets/fonts/Inter-Bold.ttf") format("truetype"); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 800; font-display: swap; src: url("/assets/fonts/Inter-ExtraBold.ttf") format("truetype"); }
+
+html {
+  background-color: var(--bg);
+  color: var(--text-body);
+  color-scheme: dark;
+  scroll-padding-top: 108px;
+  -webkit-text-size-adjust: 100%;
+  /* The one horizontal clip for the whole page. clip, not hidden, so the
+     sticky header keeps sticking. */
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: block;
+}
+
+/* Every block brings its own spacing; the theme's page gutter is gone on
+   purpose, because the hero, the problem and how it works all run edge to
+   edge. */
+#MainContent > * {
+  max-width: 100%;
+}

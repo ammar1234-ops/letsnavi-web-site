@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /pages/account
+Disallow: /pages/business-home
+Disallow: /pages/reset
+Sitemap: https://letsnavi.com/sitemap.xml

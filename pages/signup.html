@@ -1,0 +1,2510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign up: LetsNavi</title>
+<meta name="description" content="Discover places and events, shape your outing, and explore your city with NAVI, your city concierge.">
+<link rel="canonical" href="https://letsnavi.com/pages/signup">
+<meta property="og:site_name" content="LetsNavi">
+<meta property="og:title" content="Sign up: LetsNavi">
+<meta property="og:description" content="Discover places and events, shape your outing, and explore your city with NAVI, your city concierge.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://letsnavi.com/pages/signup">
+<meta property="og:image" content="https://letsnavi.com/assets/app-icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#050506">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/look/tokens.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/sections.css">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/app-icon.png">
+<link rel="preload" as="image" href="/assets/navi-mark.png">
+<!-- Without JavaScript nothing would take the splash away: skip it. -->
+<noscript><style>.nv-splash { display: none !important; }</style></noscript>
+<!-- The globe splash covers the first paint, and again when a tap is
+     still in flight as the next page opens. The drawing is look/tokens.css. -->
+<script>
+  (function () {
+    try {
+      var tapped = Number(sessionStorage.getItem('navi-loader'));
+      sessionStorage.removeItem('navi-loader');
+      if (tapped && Date.now() - tapped < 15000) {
+        document.documentElement.classList.add('nv-continuing');
+      }
+    } catch (error) {}
+    document.documentElement.classList.add('nv-booting');
+  })();
+</script>
+<!-- Meta Pixel, dataset 1568368314166168. Defined here and started by the
+     cookie banner only once somebody says yes. -->
+<script>
+window.naviStartPixel = function () {
+  if (window.naviPixelStarted) { return; }
+  window.naviPixelStarted = true;
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1568368314166168');
+fbq('track', 'PageView');
+};
+</script>
+<!-- The account blocks and the header read one setting. The API is reached
+     through app.letsnavi.com, so one sign in serves the site and the app
+     (AGENTS.md in letsnavi/ammar, "Known traps"). For Investors joins the
+     header's nav here rather than by editing the header block. -->
+<script>
+  window.NAVI_ACCOUNT_CONFIG = {
+    apiBase: 'https://app.letsnavi.com',
+    appUrl: 'https://app.letsnavi.com',
+    showDeviceFrame: false,
+    account: null,
+    paths: { login: '/pages/login', signup: '/pages/signup',
+             reset: '/pages/reset', account: '/pages/account',
+             business: '/pages/business-onboarding', businessHome: '/pages/business-home' }
+  };
+  window.NAVI_HEADER_CONFIG = {
+    nav: [
+      ['For Businesses', '/pages/business-onboarding', 'business'],
+      ['For Investors', '/pages/for-investors'],
+      ['Contact', '/pages/contact']
+    ]
+  };
+</script>
+
+</head>
+<body>
+<div class="nv-splash" id="nv-splash" role="status" aria-label="LetsNavi">
+  <div class="nv-splash-stage">
+    <svg class="nv-splash-globe" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <ellipse cx="60" cy="60" rx="22" ry="46" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <ellipse cx="60" cy="60" rx="46" ry="16" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M14 60h92M60 14c12 14 18 30 18 46s-6 32-18 46c-12-14-18-30-18-46s6-32 18-46z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    </svg>
+    <img class="nv-splash-mark" src="/assets/navi-mark.png" alt="" width="72" height="74">
+  </div>
+</div>
+
+<!-- LetsNavi site header, session aware.
+
+     REPLACES THE THEME HEADER. The old one cannot see the session, so it shows
+     "Log in" to somebody who is already signed in, on every page, forever.
+     This one asks the server who you are and renders accordingly. Installation
+     and how to remove the old header are in navi-header/README.md.
+
+     THREE STATES, AND THE FIRST ONE MATTERS
+
+       unknown   the identity request has not answered yet
+       signed out  a Log in button
+       signed in   the account's name, opening a menu of its workspaces
+
+     The unknown state reserves the control's width with `visibility:hidden`
+     rather than guessing. Rendering "Log in" first and correcting it a moment
+     later would show the wrong thing to every signed-in visitor on every page
+     load, and moving the nav sideways when it corrects is worse again. Nothing
+     is remembered between page loads: a stored "was signed in" hint is a guess
+     that goes stale the moment a session expires elsewhere.
+
+     With `apiBase` null there is no request to wait for, so the signed-out
+     state renders immediately and there is no placeholder at all.
+
+     The account menu is built only from roles the server returned, so it never
+     offers a workspace the account does not hold. -->
+<div id="navi-header" data-navi-header>
+  <a class="nvh-skip" href="#MainContent">Skip to content</a>
+
+  <header class="nvh-bar">
+    <a class="nvh-logo" href="/" aria-label="LetsNavi home">
+      <img data-slot="logo" src="" alt="LetsNavi" width="36" height="36" decoding="async">
+    </a>
+
+    <!-- Auth control. `is-unknown` holds the width without claiming anything. -->
+    <div class="nvh-auth is-unknown" data-slot="auth">
+      <a class="nvh-login" data-slot="login" href="/pages/login">
+        <span>Log in</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+        </svg>
+      </a>
+
+      <div class="nvh-account" data-slot="account" hidden>
+        <button class="nvh-account-btn" type="button" data-slot="account-btn"
+                aria-expanded="false" aria-haspopup="menu">
+          <span class="nvh-avatar" data-slot="avatar" aria-hidden="true">N</span>
+          <span class="nvh-account-name" data-slot="account-name">Account</span>
+          <svg class="nvh-caret" viewBox="0 0 24 24" width="14" height="14" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nvh-menu" data-slot="menu" role="menu" hidden></div>
+      </div>
+    </div>
+
+    <nav class="nvh-nav" data-slot="nav" aria-label="Main"></nav>
+
+    <button class="nvh-burger" type="button" data-slot="burger"
+            aria-expanded="false" aria-controls="nvh-panel" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Panel order follows the existing menu: close, then the auth control,
+       then the links, then the mark pinned to the bottom. -->
+  <div class="nvh-panel" id="nvh-panel" data-slot="panel" hidden>
+    <button class="nvh-close" type="button" data-slot="close" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+    <!-- Open LetsNavi sits above everything else in the panel. It is the one
+         thing the panel is for, and on a phone it was the last item under
+         four links. Its own slot rather than a child of panel-auth, which is
+         rebuilt whenever the session answers and would clear it. -->
+    <div class="nvh-panel-open" data-slot="panel-open"></div>
+    <div class="nvh-panel-auth" data-slot="panel-auth"></div>
+    <nav class="nvh-panel-nav" data-slot="panel-nav" aria-label="Main"></nav>
+    <!-- One artwork drawn five times. Each layer is the same mark used as a
+         mask over a flat fill, so every copy keeps the real edges and only the
+         colour and the offset differ. -->
+    <div id="navi-mark" data-slot="panel-mark">
+      <a class="nm-link" href="/" aria-label="LetsNavi home">
+        <span class="nm-stage">
+          <span class="nm-l l-red-b" aria-hidden="true"></span>
+          <span class="nm-l l-red-a" aria-hidden="true"></span>
+          <span class="nm-l l-base" aria-hidden="true"></span>
+          <span class="nm-l l-slice s1" aria-hidden="true"></span>
+          <span class="nm-l l-slice s2" aria-hidden="true"></span>
+          <span class="nm-scan" aria-hidden="true"></span>
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <style>
+    #navi-header{
+      --nvh-red:#ff1238;
+      --nvh-red-dim:#c40e2b;
+      --nvh-bg:#0a0a0c;
+      --nvh-card:#151515;
+      --nvh-line:#2a2a2a;
+      --nvh-line-2:#3a3a3a;
+      --nvh-text:#f5f5f5;
+      --nvh-text-2:#8a8a8a;
+      /* The app's pill, exactly: the Explore chips in
+         navi_mobile/lib/features/explore/presentation/explore_screen.dart
+         (_FilterPill) and the hero demo's .nv-pill. A six percent white fill,
+         a ten percent white hairline, 14/600 type, and the brand red only on
+         the one control that is the product. Every pill in this header reads
+         these, so the site and the app draw the same control. */
+      --nvh-pill-fill:rgba(255,255,255,.06);
+      --nvh-pill-line:rgba(255,255,255,.10);
+      --nvh-pill-line-hover:rgba(255,255,255,.28);
+      --nvh-red-hover:#ff4e6c;
+      /* Measured: the 36px logo sits at y=36, so the bar centre is 54. */
+      --nvh-h:108px;
+      /* Inter everywhere, the app's face (decision 7, 11 November 2026); it
+         was Space Grotesk for the large panel links, which the site never
+         loaded. The bar's own nav sets Inter 15/500. Real fallbacks behind
+         it, because this block must not assume the page loaded the face. */
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",
+                  Helvetica,Arial,sans-serif;
+      color:var(--nvh-text);color-scheme:dark;
+      /* Sticky on the block, not fixed on the bar.
+         `fixed` took the bar out of the flow, so it reserved no height and the
+         top 108px of every page sat underneath it. Offsetting the page to
+         compensate only works if you own the page, and this is pasted in as a
+         section above a hero somebody else laid out.
+         Sticky keeps it in the flow, so it pushes what follows down by exactly
+         its own height and nothing is covered, and it still pins to the top on
+         scroll. The sticky element has to be the block itself: a sticky child
+         only travels inside its parent's box, so a sticky bar inside a
+         108px-tall block would unstick immediately. */
+      position:sticky;top:0;
+      /* High rather than tidy. The account menu drops out of the bar and over
+         whatever section follows, and this block is pasted above sections
+         nobody here controls. 1000 lost to something on the live page; the
+         cost of a larger number is nothing and the cost of losing again is a
+         menu somebody cannot read. */
+      z-index:2147483000;
+    }
+    #navi-header *{box-sizing:border-box}
+    #navi-header [hidden]{display:none!important}
+    #navi-header button{font-family:inherit;cursor:pointer}
+
+    #navi-header .nvh-skip{
+      position:absolute;left:-9999px;top:0;z-index:1002;
+      background:var(--nvh-red);color:#fff;padding:12px 18px;border-radius:0 0 10px 0;
+      font-size:14px;font-weight:700;text-decoration:none;
+    }
+    #navi-header .nvh-skip:focus{left:0}
+
+    #navi-header .nvh-bar{
+      /* In flow inside the sticky block; the block does the pinning. */
+      display:flex;align-items:center;gap:18px;width:100%;
+      height:var(--nvh-h);
+      /* Measured off the live bar at 1280: 76 on the left, 86 on the right.
+         The asymmetry is real, not a rounding error, so it is reproduced
+         rather than averaged into one value that matches neither edge. */
+      padding:0 clamp(16px,6.7vw,86px) 0 clamp(16px,6vw,76px);
+      background:var(--nvh-bg);
+    }
+    #navi-header .nvh-logo{display:flex;align-items:center;flex:0 0 auto}
+    #navi-header .nvh-logo img{
+      display:block;width:36px;height:36px;border-radius:0;
+      /* The mark is red on a transparent ground (16 October 2026), so no
+         tile behind it: a red tile would hide it. Until the src is set the
+         rule below hides the image, never a broken image icon. */
+      background:transparent;
+    }
+    #navi-header .nvh-logo img[src=""]{visibility:hidden}
+
+    /* ---------- auth control ---------- */
+    /* The live bar puts the control at x=386 on a 1280 viewport, well clear of
+       the logo rather than beside it. Expressed as a clamp so the same
+       proportion holds at other widths instead of a number that only looks
+       right on one screen. */
+    #navi-header .nvh-auth{
+      /* 256 rather than the 274 the measurement suggests, because the bar's
+         own 18px flex gap is already between the logo and this. 112 + 18 + 256
+         puts the control at 386, where the live one sits. */
+      flex:0 0 auto;position:relative;margin-left:clamp(24px,22vw,256px);
+    }
+    /* Holds its place without claiming a state. */
+    #navi-header .nvh-auth.is-unknown{visibility:hidden}
+    /* An outline pill, not a red one. Open LetsNavi is the red pill in the bar,
+       as it is in the menu panel, and two red pills side by side said two
+       things were the one thing to press. The app draws one red control at
+       a time for the same reason. */
+    #navi-header .nvh-login{
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      min-width:78px;height:33px;padding:0 14px;border-radius:999px;
+      background:var(--nvh-pill-fill);border:1px solid var(--nvh-pill-line);
+      color:var(--nvh-text);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1;
+      text-decoration:none;white-space:nowrap;
+    }
+    #navi-header .nvh-login:hover{border-color:var(--nvh-pill-line-hover);color:#fff}
+    #navi-header .nvh-login svg{display:block;flex:0 0 16px}
+
+    /* Every control is at least 48 by 48 to touch (audit S2, 11 November
+       2026; guide:120; NaviSize.hitTargetMin in navi_mobile). The pills keep
+       their drawn 33, the logo its 36: a transparent area around each takes
+       the touch, so nothing moves. The burger has no fill, so it simply
+       grows to 48. */
+    #navi-header .nvh-login,
+    #navi-header .nvh-account-btn,
+    #navi-header .nvh-nav a.nvh-open,
+    #navi-header .nvh-logo{position:relative}
+    #navi-header .nvh-login::after,
+    #navi-header .nvh-account-btn::after,
+    #navi-header .nvh-nav a.nvh-open::after{content:"";position:absolute;inset:-9px 0}
+    #navi-header .nvh-logo::after{content:"";position:absolute;inset:-6px}
+
+    #navi-header .nvh-account-btn{
+      all:unset;box-sizing:border-box;cursor:pointer;
+      display:inline-flex;align-items:center;gap:8px;height:33px;padding:0 12px 0 4px;
+      background:var(--nvh-pill-fill);border:1px solid var(--nvh-pill-line);
+      border-radius:999px;color:var(--nvh-text);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1;max-width:230px;
+    }
+    #navi-header .nvh-account-btn:hover{border-color:var(--nvh-pill-line-hover)}
+    #navi-header .nvh-avatar{
+      flex:0 0 24px;width:24px;height:24px;border-radius:50%;
+      background:var(--nvh-red);color:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:700;text-transform:uppercase;
+    }
+    /* The app's chosen pill: brand fill, brand edge, white words. Scoped
+       through .nvh-nav because the nav link rule below is more specific than
+       a class alone, and it was winning: the words came out in the nav's
+       15/500 and turned red on hover, red on red. */
+    #navi-header .nvh-nav a.nvh-open{
+      display:inline-flex;align-items:center;justify-content:center;
+      height:33px;padding:0 14px;border-radius:999px;
+      background:var(--nvh-red);border:1px solid var(--nvh-red);color:#fff;
+      font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1;
+      white-space:nowrap;
+    }
+    #navi-header .nvh-nav a.nvh-open:hover{
+      background:var(--nvh-red-hover);border-color:var(--nvh-red-hover);color:#fff;
+    }
+    #navi-header .nvh-nav a.nvh-open:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    #navi-header .nvh-account-name{
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    #navi-header .nvh-caret{flex:0 0 14px;color:var(--nvh-text-2)}
+
+    #navi-header .nvh-menu{
+      position:absolute;top:calc(100% + 10px);left:0;min-width:236px;
+      background:var(--nvh-card);border:1px solid var(--nvh-line);
+      border-radius:14px;padding:8px;z-index:1001;
+      box-shadow:0 18px 44px rgba(0,0,0,.55);
+    }
+    #navi-header .nvh-menu a,#navi-header .nvh-menu button{
+      all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;
+      padding:11px 12px;border-radius:9px;color:var(--nvh-text);
+      font-size:13px;font-weight:500;line-height:1.3;
+    }
+    #navi-header .nvh-menu a:hover,#navi-header .nvh-menu button:hover{
+      background:var(--nvh-line);
+    }
+    #navi-header .nvh-menu .nvh-menu-head{
+      padding:9px 12px 11px;color:var(--nvh-text-2);font-size:11px;font-weight:700;
+      letter-spacing:.14em;text-transform:uppercase;
+    }
+    #navi-header .nvh-menu .nvh-menu-sep{
+      height:1px;background:var(--nvh-line);margin:7px 4px;
+    }
+    #navi-header .nvh-menu .nvh-signout{color:#ff6b82}
+    #navi-header .nvh-menu-mail{
+      padding:0 12px 10px;color:var(--nvh-text-2);font-size:12px;font-weight:400;
+      overflow:hidden;text-overflow:ellipsis;
+    }
+
+    /* ---------- nav ---------- */
+    #navi-header .nvh-nav{
+      margin-left:auto;display:flex;align-items:center;gap:36px;
+    }
+    /* Inter 15/500, measured off the live bar. An earlier build used Space
+       Grotesk 700 at 44px, which was the mobile menu being measured by
+       mistake, not the bar. */
+    #navi-header .nvh-nav a{
+      color:var(--nvh-text);font-size:15px;font-weight:500;
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      text-decoration:none;white-space:nowrap;
+    }
+    #navi-header .nvh-nav a:hover{color:var(--nvh-red)}
+    #navi-header .nvh-nav a[aria-current="page"]{color:var(--nvh-red)}
+
+    #navi-header .nvh-burger{
+      all:unset;box-sizing:border-box;cursor:pointer;display:none;
+      margin-left:auto;width:48px;height:48px;border-radius:10px;
+      align-items:center;justify-content:center;flex-direction:column;gap:5px;
+    }
+    #navi-header .nvh-burger span{
+      display:block;width:20px;height:2px;background:var(--nvh-text);border-radius:2px;
+      transition:transform .18s ease,opacity .18s ease;
+    }
+    #navi-header .nvh-burger[aria-expanded="true"] span:first-child{transform:translateY(3.5px) rotate(45deg)}
+    #navi-header .nvh-burger[aria-expanded="true"] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+
+    /* ---------- mobile panel ---------- */
+    /* Styled by its own id, not as a descendant of the header.
+       When it opens it is moved to <body>, so any rule scoped under
+       `#navi-header` would stop applying, custom properties included. */
+    #nvh-panel{
+      --nvh-red:#ff1238;
+      --nvh-red-hover:#ff4e6c;
+      --nvh-pill-fill:rgba(255,255,255,.06);
+      --nvh-pill-line:rgba(255,255,255,.10);
+      --nvh-pill-line-hover:rgba(255,255,255,.28);
+      --nvh-bg:#0a0a0c;
+      --nvh-card:#151515;
+      --nvh-line:#2a2a2a;
+      --nvh-line-2:#3a3a3a;
+      --nvh-text:#f5f5f5;
+      --nvh-text-2:#8a8a8a;
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",
+                  Helvetica,Arial,sans-serif;
+      color:var(--nvh-text);color-scheme:dark;
+    }
+    #nvh-panel *{box-sizing:border-box}
+    #nvh-panel button{font-family:inherit;cursor:pointer}
+    /* Load bearing. The rule below sets `display:flex`, which beats the user
+       agent's `[hidden]{display:none}`, so without this the panel is open the
+       moment the page renders. */
+    #nvh-panel[hidden]{display:none!important}
+    #nvh-panel :focus-visible{outline:2px solid var(--nvh-red);outline-offset:3px}
+
+    /* Covers the bar rather than starting below it, because the panel carries
+       its own close button in the corner the burger occupied. */
+    #nvh-panel{
+      position:fixed;inset:0;z-index:2147483000;background:var(--nvh-bg);
+      display:flex;flex-direction:column;align-items:center;
+      padding:56px 24px max(40px,calc(24px + env(safe-area-inset-bottom)));
+      overflow:auto;overscroll-behavior:contain;
+    }
+    /* Safari and Chrome on phones draw their toolbars over the bottom of a full
+       screen panel, and the mark at the bottom disappeared under them once the
+       signed in buttons made the panel taller. The difference between the
+       largest and smallest viewport is that toolbar's height, so the panel
+       keeps that much clear at the bottom. */
+    @supports (height:100svh){
+      #nvh-panel{padding-bottom:max(40px,calc(24px + env(safe-area-inset-bottom) + 100lvh - 100svh))}
+    }
+    #nvh-panel .nvh-close{
+      all:unset;box-sizing:border-box;cursor:pointer;
+      position:absolute;top:22px;right:22px;
+      width:44px;height:44px;border-radius:50%;background:var(--nvh-card);
+      display:flex;align-items:center;justify-content:center;color:var(--nvh-text);
+    }
+    #nvh-panel .nvh-close:hover{background:var(--nvh-line)}
+
+    /* Every control in the panel is one pill: same width, same height, same
+       type. Only Open LetsNavi is filled, because it is the only one of them that
+       is the product rather than a page about it. The nav links used to be
+       30px text and the auth control a small 32px pill, so the panel read as
+       three unrelated kinds of thing stacked up. */
+    #nvh-panel .nvh-panel-open,
+    #nvh-panel .nvh-panel-auth,
+    #nvh-panel .nvh-panel-nav{
+      display:flex;flex-direction:column;align-items:center;gap:10px;
+      width:100%;max-width:320px;margin:0 0 10px;
+    }
+    #nvh-panel .nvh-panel-open a,
+    #nvh-panel .nvh-panel-auth a,
+    #nvh-panel .nvh-panel-auth button,
+    #nvh-panel .nvh-panel-nav a{
+      all:unset;box-sizing:border-box;cursor:pointer;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      width:100%;padding:15px;border-radius:999px;
+      /* The app's pill: six percent fill, ten percent hairline. */
+      border:1px solid var(--nvh-pill-line);
+      background:var(--nvh-pill-fill);color:var(--nvh-text);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+      font-size:16px;font-weight:600;letter-spacing:-.2px;
+      white-space:nowrap;text-align:center;
+    }
+    /* The one red control. */
+    #nvh-panel .nvh-panel-open a{
+      background:var(--nvh-red);border-color:var(--nvh-red);color:#fff;
+    }
+    #nvh-panel .nvh-panel-open a:hover{background:var(--nvh-red-hover);border-color:var(--nvh-red-hover)}
+    #nvh-panel .nvh-panel-auth a:hover,
+    #nvh-panel .nvh-panel-auth button:hover,
+    #nvh-panel .nvh-panel-nav a:hover{border-color:var(--nvh-pill-line-hover)}
+    #nvh-panel .nvh-panel-open a:focus-visible,
+    #nvh-panel .nvh-panel-auth a:focus-visible,
+    #nvh-panel .nvh-panel-auth button:focus-visible,
+    #nvh-panel .nvh-panel-nav a:focus-visible{
+      outline:2px solid #fff;outline-offset:3px;
+    }
+    /* Not a control: the line saying who is signed in. A span, so the rule
+       above does not reach it. */
+    #nvh-panel .nvh-panel-auth .nvh-p-who{
+      display:block;color:var(--nvh-text-2);font-size:13px;font-weight:500;
+      text-align:center;margin:0;
+    }
+    #nvh-panel .nvh-panel-nav a[aria-current="page"]{
+      border-color:var(--nvh-red);color:var(--nvh-red);
+    }
+
+    /* Pinned to the bottom by the auto margin, as in the existing menu. */
+    /* Scoped to #navi-mark, so it keeps working after the panel is moved to
+       <body> and nothing here reaches the rest of the theme. */
+    #navi-mark{
+      --nm-logo:url("data:image/webp;base64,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");
+      --nm-size:clamp(48px,14vw,72px);
+      display:flex;justify-content:center;align-items:center;width:100%;
+      /* Clearance on all four sides. The tear throws slices sideways and the
+         bleed goes both ways, so this is derived from the size and stays
+         correct if the size changes. `auto` on top keeps it at the bottom. */
+      margin:auto 0 0;
+      padding:calc(var(--nm-size)*0.3 + 10px) calc(var(--nm-size)*0.3 + 12px);
+      box-sizing:border-box;
+    }
+    #navi-mark .nm-link{
+      display:block;line-height:0;text-decoration:none;border:0;
+      -webkit-tap-highlight-color:transparent;
+    }
+    #navi-mark .nm-link:focus-visible{
+      outline:2px solid var(--nvh-red);outline-offset:10px;border-radius:14px;
+    }
+    /* The mark on its white square, as in the app icon (Ammar, 14 Nov
+       2026): the square stays still and only the mark inside it glitches. */
+    #navi-mark .nm-stage{
+      position:relative;display:block;
+      width:var(--nm-size);height:var(--nm-size);
+      background:#fff;border-radius:22%;
+      animation:nm-power 3.2s steps(1,end) infinite;
+    }
+    #navi-mark .nm-l{
+      position:absolute;inset:26%;
+      -webkit-mask-image:var(--nm-logo);mask-image:var(--nm-logo);
+      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+      -webkit-mask-position:center;mask-position:center;
+      -webkit-mask-size:contain;mask-size:contain;
+    }
+    /* The artwork itself, not a white fill cut to its outline. The blocky
+       mark carries its own shading in the faces and the grooves, and a flat
+       fill would erase it into a silhouette. */
+    #navi-mark .l-base{
+      background:var(--nm-logo) center/contain no-repeat;
+      filter:drop-shadow(0 0 9px rgba(255,18,56,.34));
+    }
+    /* Red only. The original split red against cyan; with the cyan gone a
+       single offset copy reads as a smear rather than a split, so both sides
+       are kept and both are red, one bright and one dark. Screen blending
+       means they show only where they stick out past the white mark. */
+    #navi-mark .l-red-a{
+      background:#ff1238;mix-blend-mode:screen;
+      animation:nm-chr-a 3.2s steps(1,end) infinite;
+    }
+    #navi-mark .l-red-b{
+      background:#7d0a1c;mix-blend-mode:screen;
+      animation:nm-chr-b 3.2s steps(1,end) infinite;
+    }
+    /* The tear. Each slice is a band of the same artwork sitting exactly
+       over the base while idle, so it is invisible until it moves. */
+    #navi-mark .l-slice{background:var(--nm-logo) center/contain no-repeat}
+    #navi-mark .s1{clip-path:inset(18% 0 58% 0);animation:nm-tear-1 3.2s steps(1,end) infinite}
+    #navi-mark .s2{clip-path:inset(62% 0 14% 0);animation:nm-tear-2 3.2s steps(1,end) infinite}
+    /* Masked to the mark, so the scanlines never draw a box around it. */
+    #navi-mark .nm-scan{
+      position:absolute;inset:26%;
+      background:repeating-linear-gradient(to bottom,
+        rgba(0,0,0,.55) 0px,rgba(0,0,0,.55) 1px,
+        rgba(0,0,0,0) 1px,rgba(0,0,0,0) 3px);
+      -webkit-mask-image:var(--nm-logo);mask-image:var(--nm-logo);
+      -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+      -webkit-mask-position:center;mask-position:center;
+      -webkit-mask-size:contain;mask-size:contain;
+      opacity:0;animation:nm-scan 3.2s steps(1,end) infinite;
+    }
+    /* steps(1,end) everywhere: values snap rather than ease. A glitch that
+       tweens looks like an animation; one that jumps looks broken.
+       The burst sits at the front of the cycle because the script restarts
+       these the moment the panel opens, which puts the playhead at 0. At the
+       back it would show a clean mark for seconds first.
+
+       Two bursts a cycle, and a shorter cycle: 3.2 seconds, against one
+       burst every 4.4 before. Ammar Mosleh, 12 October 2026: the same effect,
+       happening more often. The main burst keeps its old length in seconds
+       (its old percentages times 4.4 / 3.2); the second is a short flicker
+       at 60%, so the mark is never still for much more than a second. */
+    @keyframes nm-power{
+      0%{opacity:.15;transform:translate(2px,-1px) scaleX(1.06)}
+      3%{opacity:1;transform:translate(-3px,1px)}
+      5.5%{opacity:0;transform:none}
+      7%{opacity:1;transform:translate(4px,0) scaleY(.94)}
+      11%{opacity:.5;transform:translate(-2px,2px)}
+      14%{opacity:1;transform:none}
+      18%{opacity:0;transform:translateX(-5px)}
+      19%{opacity:1;transform:translateX(3px) scaleX(1.04)}
+      23%{opacity:.7;transform:none}
+      26%{opacity:1;transform:none}
+      60%{opacity:.35;transform:translate(-3px,0) scaleX(1.05)}
+      62%{opacity:1;transform:translate(2px,-1px)}
+      64%{opacity:.6;transform:none}
+      66%,100%{opacity:1;transform:none}
+    }
+    @keyframes nm-chr-a{
+      0%{transform:translate(-6px,1px);opacity:1}
+      4%{transform:translate(5px,-2px);opacity:1}
+      8%{transform:translate(-8px,0);opacity:1}
+      14%{transform:translate(3px,2px);opacity:1}
+      19%{transform:translate(-4px,-1px);opacity:1}
+      25%{transform:translate(1px,0);opacity:.6}
+      27%{transform:none;opacity:0}
+      60%{transform:translate(-5px,1px);opacity:1}
+      62%{transform:translate(4px,-1px);opacity:1}
+      64%{transform:translate(-2px,0);opacity:.6}
+      66%,100%{transform:none;opacity:0}
+    }
+    @keyframes nm-chr-b{
+      0%{transform:translate(6px,-1px);opacity:1}
+      4%{transform:translate(-5px,2px);opacity:1}
+      8%{transform:translate(8px,0);opacity:1}
+      14%{transform:translate(-3px,-2px);opacity:1}
+      19%{transform:translate(4px,1px);opacity:1}
+      25%{transform:translate(-1px,0);opacity:.6}
+      27%{transform:none;opacity:0}
+      60%{transform:translate(5px,-1px);opacity:1}
+      62%{transform:translate(-4px,1px);opacity:1}
+      64%{transform:translate(2px,0);opacity:.6}
+      66%,100%{transform:none;opacity:0}
+    }
+    @keyframes nm-tear-1{
+      0%{transform:translateX(11px)}3%{transform:translateX(-7px)}
+      7%{transform:translateX(14px)}11%{transform:translateX(-4px)}
+      15%{transform:translateX(6px)}19%{transform:translateX(-9px)}
+      23%{transform:none}
+      61%{transform:translateX(9px)}63%{transform:translateX(-6px)}
+      65%,100%{transform:none}
+    }
+    @keyframes nm-tear-2{
+      0%{transform:translateX(-9px)}4%{transform:translateX(12px)}
+      8%{transform:translateX(-13px)}14%{transform:translateX(5px)}
+      18%{transform:translateX(-6px)}22%{transform:translateX(8px)}
+      25%{transform:none}
+      60%{transform:translateX(-8px)}62%{transform:translateX(10px)}
+      64%,100%{transform:none}
+    }
+    @keyframes nm-scan{
+      0%{opacity:.85;transform:translateY(-30%)}
+      7%{opacity:.6;transform:translateY(25%)}
+      15%{opacity:.9;transform:translateY(-15%)}
+      22%{opacity:.4;transform:translateY(10%)}
+      26%{opacity:0;transform:translateY(0)}
+      60%{opacity:.7;transform:translateY(-20%)}
+      63%{opacity:.5;transform:translateY(15%)}
+      66%,100%{opacity:0;transform:translateY(0)}
+    }
+    #navi-mark .nm-link:active .nm-stage{transform:scale(.94)}
+    @media(hover:hover){
+      #navi-mark .nm-link:hover .l-base{
+        filter:drop-shadow(0 0 14px rgba(255,18,56,.55));
+      }
+    }
+    /* Anyone who asked their device for less motion gets it clean and still.
+       Rapid flashing is exactly what that setting exists to prevent. */
+    @media(prefers-reduced-motion:reduce){
+      #navi-mark .nm-stage,#navi-mark .nm-l,#navi-mark .nm-scan{
+        animation:none!important;transform:none!important;
+      }
+      #navi-mark .l-red-a,#navi-mark .l-red-b,#navi-mark .nm-scan{opacity:0!important}
+    }
+
+    #navi-header :focus-visible{outline:2px solid var(--nvh-red);outline-offset:3px}
+
+    @media(max-width:900px){
+      #navi-header .nvh-nav{display:none}
+      #navi-header .nvh-burger{display:flex}
+      /* The auth control lives in the panel on mobile, so the bar keeps the
+         logo and one control instead of three things fighting for the width. */
+      #navi-header .nvh-auth{display:none}
+    }
+    @media(min-width:901px){
+      #nvh-panel{display:none!important}
+    }
+    /* Short screens: tighter spacing so the signed in buttons, the links and
+       the mark all fit without scrolling. Last in the sheet so it wins over
+       the full size rules above. */
+    @media(max-height:760px){
+      #nvh-panel{padding-top:48px}
+      #nvh-panel .nvh-panel-auth{margin-bottom:22px;gap:8px}
+      #nvh-panel .nvh-panel-open,
+      #nvh-panel .nvh-panel-auth,
+      #nvh-panel .nvh-panel-nav{gap:8px;margin-bottom:8px}
+      #nvh-panel .nvh-panel-open a,
+      #nvh-panel .nvh-panel-auth a,
+      #nvh-panel .nvh-panel-auth button,
+      #nvh-panel .nvh-panel-nav a{padding:13px;font-size:15px}
+      #navi-mark{--nm-size:clamp(44px,12vw,60px)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #navi-header .nvh-burger span{transition:none}
+    }
+  </style>
+
+  <script>
+  (() => {
+    const root = (document.currentScript
+      && document.currentScript.closest('#navi-header'))
+      || document.getElementById('navi-header');
+    if (!root || root.naviHeaderReady) return;
+    root.naviHeaderReady = true;
+
+    const config = Object.assign({
+      apiBase: null,
+      loginUrl: '/pages/login',
+      // Where the product itself lives. Its own address rather than a page on
+      // this site: the app is a separate build, and a subdomain of
+      // letsnavi.com is what lets one sign in serve both.
+      appUrl: 'https://app.letsnavi.com',
+      logoSrc: 'data:image/png;base64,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',
+      // Edited here rather than in the markup so the whole header is one paste
+      // with one place to change.
+      // [label, href, role]. A role is optional; it marks a link whose
+      // destination depends on whether somebody is signed in, and the href
+      // beside it is the signed out one. See buildNav and applySession.
+      nav: [
+        ['For Businesses', '/pages/business-onboarding', 'business'],
+        ['Contact', '/pages/contact']
+      ]
+    }, window.NAVI_ACCOUNT_CONFIG || {}, window.NAVI_HEADER_CONFIG || {});
+
+    // The account blocks and this header read one setting. A trailing slash on
+    // apiBase would otherwise produce '//api/...', which some hosts refuse.
+    const base = config.apiBase === null || config.apiBase === undefined
+      ? null : String(config.apiBase).replace(/\/+$/, '');
+    // paths is the shape the account blocks use; loginUrl is the older name
+    // this header shipped with, still honoured so an existing install keeps
+    // working.
+    const paths = Object.assign(
+      { login: config.loginUrl || '/pages/login', account: '/pages/account', signup: '/pages/signup',
+        business: '/pages/business-onboarding', businessHome: '/pages/business-home' },
+      config.paths || {}
+    );
+
+    const slot = n => root.querySelector('[data-slot="' + n + '"]');
+
+    // Open LetsNavi always opens the app. A signed-out visitor is a viewer:
+    // Explore and the map stay open; save, wallet, community writes, and
+    // similar actions still ask them to sign in. Log in and Sign up stay
+    // on this site for people who want an account.
+    //
+    // Every [data-navi-open] on the page follows this, not only the header's
+    // own: the hero's Open LetsNavi carries the attribute too. See applySession.
+    function openNaviHref() {
+      return config.appUrl;
+    }
+    function openNaviLink(className) {
+      const a = document.createElement('a');
+      a.className = className;
+      a.href = openNaviHref();
+      a.setAttribute('data-navi-open', '');
+      a.textContent = 'Open LetsNavi';
+      return a;
+    }
+    const here = location.pathname.replace(/\/+$/, '') || '/';
+
+    slot('logo').src = config.logoSrc || '';
+
+
+    /* ---------------- nav ---------------- */
+
+    function buildNav(target, big) {
+      target.textContent = '';
+      config.nav.forEach(([label, href, role]) => {
+        const a = document.createElement('a');
+        // A role takes its address from paths, so overriding paths moves the
+        // link and nothing has to restate the nav. Signed out is the value
+        // used here; applySession retargets once the answer arrives.
+        if (role === 'business') href = paths.business;
+        a.href = href;
+        if (role) a.setAttribute('data-navi-nav', role);
+        a.textContent = label;
+        // Marks the page you are on, which the old header never did.
+        if (href.replace(/\/+$/, '') === here) a.setAttribute('aria-current', 'page');
+        target.appendChild(a);
+      });
+      // In the bar it is last, and styled as the one thing to press:
+      // everything to its left is a page about LetsNavi and this is LetsNavi. In the
+      // panel it is not here at all, it is at the top in its own slot.
+      if (!big) target.appendChild(openNaviLink('nvh-open'));
+    }
+    buildNav(slot('nav'));
+    buildNav(slot('panel-nav'), true);
+    slot('panel-open').appendChild(openNaviLink('nvh-panel-open-link'));
+
+    /* ---------------- width ---------------- */
+
+    // The bar is meant to run edge to edge. Whether it does depends on what
+    // the block was pasted into, and this one is pasted into a theme nobody
+    // here controls.
+    //
+    // Measured on letsnavi.com at 1440: the bar came out 917 wide, 40 from
+    // the left. Two separate causes stacked. The app block is a flex item in
+    // a flex row, so it took its content's width instead of the row's, and
+    // the section it sits in has a page gutter on top of that. Neither is a
+    // max-width or a padding, so nothing in a stylesheet here can find them,
+    // and `margin-inline: calc(50% - 50vw)` cannot fix it either because that
+    // assumes the container is centred and this one is not.
+    //
+    // So it is measured instead. Reset, read the offset the layout actually
+    // produced, and take exactly that back. clientWidth rather than 100vw,
+    // because vw counts the scrollbar and would overflow by its width.
+    function fillWidth() {
+      root.style.removeProperty('margin-left');
+      root.style.removeProperty('margin-right');
+      root.style.removeProperty('width');
+      root.style.removeProperty('max-width');
+      // Let a flex parent stretch first, so the correction is only the gutter.
+      const parent = root.parentElement;
+      if (parent && getComputedStyle(parent).display !== 'none') {
+        parent.style.setProperty('width', '100%', 'important');
+        parent.style.setProperty('max-width', 'none', 'important');
+        parent.style.setProperty('flex', '1 1 100%', 'important');
+      }
+      const width = document.documentElement.clientWidth;
+      const left = root.getBoundingClientRect().left;
+      if (Math.abs(left) > 0.5 || Math.round(root.getBoundingClientRect().width) !== width) {
+        root.style.setProperty('margin-left', (-left) + 'px', 'important');
+        root.style.setProperty('margin-right', '0px', 'important');
+        root.style.setProperty('width', width + 'px', 'important');
+        root.style.setProperty('max-width', 'none', 'important');
+      }
+    }
+    fillWidth();
+    // Fonts and images landing change the layout under it, and so does a turn
+    // of the phone.
+    addEventListener('resize', fillWidth);
+    addEventListener('load', fillWidth);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fillWidth);
+
+    /* ---------------- mobile panel ---------------- */
+
+    // A CSS animation runs even while its element is hidden, so by the time
+    // the panel is shown the cycle is somewhere in the middle and the mark
+    // arrives mid tear. Restarting on open puts the playhead at 0, where the
+    // burst is.
+    //
+    // Driven from `setPanel` rather than by watching the builder for an open
+    // attribute: this panel is ours and we already know exactly when it opens.
+    function restartMark() {
+      const mark = root.querySelector('#navi-mark') ||
+                   document.querySelector('#navi-mark');
+      if (!mark) return;
+      const parts = mark.querySelectorAll('.nm-stage, .nm-l, .nm-scan');
+      parts.forEach(el => { el.style.animation = 'none'; });
+      // Forces the style to apply before it is removed again. Without it the
+      // browser collapses both changes into one and nothing restarts.
+      void mark.offsetWidth;
+      parts.forEach(el => { el.style.animation = ''; });
+    }
+
+    const burger = slot('burger');
+    const panel = slot('panel');
+    const setPanel = open => {
+      // Out to <body> before showing it.
+      //
+      // `#navi-header` is sticky with a z-index, which makes it a stacking
+      // context, so the panel's own z-index could only ever compete inside the
+      // header. Against the page it was worth whatever the header was worth,
+      // and the hero won. Raising the number would have been guessing against
+      // a theme that can change; moving the panel to the top level means it is
+      // not competing from inside a box any more.
+      if (open && panel.parentElement !== document.body) {
+        document.body.appendChild(panel);
+      }
+      panel.hidden = !open;
+      if (open) restartMark();
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      // Stops the page scrolling behind an open full screen panel.
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    burger.addEventListener('click', () => setPanel(panel.hidden));
+    // The panel covers the bar, so the burger is not reachable while it is
+    // open. Its own close button is what shuts it.
+    slot('close').addEventListener('click', () => { setPanel(false); burger.focus(); });
+    // A resize past the breakpoint leaves the panel open over a desktop layout
+    // with no way to close it, because the burger is gone.
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900 && !panel.hidden) setPanel(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !panel.hidden) { setPanel(false); burger.focus(); }
+    });
+
+    /* ---------------- auth ---------------- */
+
+    const auth = slot('auth');
+    const accountBtn = slot('account-btn');
+    const menu = slot('menu');
+
+    const closeMenu = () => {
+      menu.hidden = true;
+      accountBtn.setAttribute('aria-expanded', 'false');
+    };
+    accountBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = menu.hidden;
+      menu.hidden = !open;
+      accountBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', e => {
+      if (!menu.hidden && !menu.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !menu.hidden) { closeMenu(); accountBtn.focus(); }
+    });
+
+    // Tapping a link in the open menu leaves the page with the menu still open.
+    // Safari and Chrome keep that page in memory for Back, so going back used to
+    // show the full screen menu over a page that would not scroll. Close both
+    // menus on the way out, and again when a stored page is shown.
+    const closeAll = () => {
+      if (!panel.hidden) setPanel(false);
+      if (!menu.hidden) closeMenu();
+    };
+    window.addEventListener('pagehide', closeAll);
+    window.addEventListener('pageshow', e => { if (e.persisted) closeAll(); });
+
+    /* ---------------- the rest of the page ---------------- */
+
+    /* Somebody signed in is past being asked to sign up, so the page changes
+       for them. Every link to the sign up page outside this header becomes a
+       way into the product instead: "See how it works", to the homepage's how
+       it works section. A link can name its own signed in wording and
+       destination with data-navi-signed-in-label and data-navi-signed-in-href,
+       and anything marked data-navi-hide-signed-in is hidden. All of it is put
+       back if the session ends.
+
+       The answer is also published for other blocks: <html data-navi-session>
+       is "signed-in" or "signed-out", and a navi:session event fires on
+       document each time it is decided. */
+    const pathOf = href => {
+      try { return new URL(href, location.href).pathname.replace(/\/+$/, '') || '/'; }
+      catch (_) { return ''; }
+    };
+    const signupPath = pathOf(paths.signup);
+
+    // The visible words of a link, skipping icon titles inside an svg.
+    const textNodes = el => {
+      const out = [];
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => n.parentElement && n.parentElement.closest('svg')
+          ? NodeFilter.FILTER_REJECT
+          : (n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+      });
+      while (walk.nextNode()) out.push(walk.currentNode);
+      return out;
+    };
+    const setWords = (el, words) => {
+      const nodes = textNodes(el);
+      if (!nodes.length) { el.appendChild(document.createTextNode(words)); return; }
+      nodes.forEach((n, i) => { n.nodeValue = i === 0 ? words : ''; });
+    };
+
+    function applySession(signedIn, runsBusiness) {
+      document.documentElement.setAttribute('data-navi-session', signedIn ? 'signed-in' : 'signed-out');
+      const ours = el => root.contains(el) || panel.contains(el);
+
+      // For Businesses is the way in, and it always points at the
+      // application form, because that is what it is for. Somebody who
+      // already runs a business has nothing to apply for, and the auth
+      // control is already offering them Your businesses, so the nav item
+      // goes away rather than becoming a second door to the same room.
+      //
+      // Signed out and signed in without a business are the same case: both
+      // are people who might apply.
+      //
+      // Hidden by inline style, not the hidden attribute: the panel is moved
+      // to document.body when it opens, so the block's own [hidden] rule
+      // does not reach it there.
+      [root, panel].forEach(scope => {
+        scope.querySelectorAll('[data-navi-nav="business"]').forEach(a => {
+          a.setAttribute('href', paths.business);
+          if (paths.business.replace(/\/+$/, '') === here) a.setAttribute('aria-current', 'page');
+          else a.removeAttribute('aria-current');
+          if (runsBusiness) a.style.setProperty('display', 'none', 'important');
+          else a.style.removeProperty('display');
+        });
+      });
+
+      // Open LetsNavi, wherever it is on the page, always opens the app.
+      // The panel is found here too after it has moved to <body>.
+      document.querySelectorAll('[data-navi-open]').forEach(a => {
+        a.setAttribute('href', openNaviHref());
+      });
+
+      document.querySelectorAll('a[href], [data-navi-signed-in-label], [data-navi-orig-label]').forEach(el => {
+        if (ours(el)) return;
+        // Open LetsNavi is not a sign up link to swap: it says the right
+        // thing in both states and always opens the app (above).
+        if (el.hasAttribute('data-navi-open')) return;
+        const swapped = el.hasAttribute('data-navi-orig-label');
+        const candidate = swapped || el.hasAttribute('data-navi-signed-in-label') ||
+          (el.tagName === 'A' && pathOf(el.getAttribute('href')) === signupPath);
+        if (!candidate) return;
+        if (signedIn && !swapped) {
+          el.setAttribute('data-navi-orig-label', textNodes(el).map(n => n.nodeValue).join(''));
+          setWords(el, el.getAttribute('data-navi-signed-in-label') || 'See how it works');
+          if (el.tagName === 'A') {
+            el.setAttribute('data-navi-orig-href', el.getAttribute('href') || '');
+            el.setAttribute('href', el.getAttribute('data-navi-signed-in-href') || '/#navi-how');
+          }
+        } else if (!signedIn && swapped) {
+          setWords(el, el.getAttribute('data-navi-orig-label'));
+          el.removeAttribute('data-navi-orig-label');
+          if (el.hasAttribute('data-navi-orig-href')) {
+            el.setAttribute('href', el.getAttribute('data-navi-orig-href'));
+            el.removeAttribute('data-navi-orig-href');
+          }
+        }
+      });
+
+      document.querySelectorAll('[data-navi-hide-signed-in]').forEach(el => {
+        if (signedIn) el.style.setProperty('display', 'none', 'important');
+        else el.style.removeProperty('display');
+      });
+
+      document.dispatchEvent(new CustomEvent('navi:session', { detail: { signedIn } }));
+    }
+
+    // This header sits above the page, so an answer can arrive before the rest
+    // of the page has been read. The swap runs again once it has.
+    function publishSession(signedIn, runsBusiness) {
+      applySession(signedIn, runsBusiness);
+      if (document.readyState === 'loading') {
+        document.addEventListener(
+          'DOMContentLoaded', () => applySession(signedIn, runsBusiness), { once: true });
+      }
+    }
+
+    /* ---------------- the server ---------------- */
+
+    // The rules of navi-account/src/api/client.ts (attempt, transient,
+    // hasDetail), restated because this block is pasted on its own.
+    //
+    // One request, headers and body together. The control is invisible until
+    // /api/auth/me answers, so this is also the longest "Log in" can be gone.
+    const TIMEOUT_MS = 10000;
+    // Before asking again: time for a restarting backend, random so many
+    // pages do not return at once.
+    const RETRY_MIN_MS = 300;
+    const RETRY_SPREAD_MS = 500;
+
+    // { status, ok, data }, or 'network' or 'timeout'. AbortController, not
+    // AbortSignal.timeout: Safari before 16 lacks it, and the old call threw
+    // there, so every page said "Log in" and Sign out did nothing.
+    async function attempt(method, path) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      try {
+        const res = await fetch(base + path, {
+          method,
+          credentials: 'include',
+          // A cached answer could show an account since signed out.
+          cache: method === 'GET' ? 'no-store' : undefined,
+          signal: controller.signal,
+          headers: { Accept: 'application/json' }
+        });
+        let data = null;
+        if (res.status !== 204) {
+          try { data = await res.json(); } catch (_) {
+            // Headers and then silence is no answer either.
+            if (controller.signal.aborted) return 'timeout';
+          }
+        }
+        return { status: res.status, ok: res.ok, data };
+      } catch (_) {
+        return controller.signal.aborted ? 'timeout' : 'network';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const hasDetail = data => {
+      const detail = data && typeof data === 'object' ? data.detail : undefined;
+      return detail !== undefined && detail !== null && detail !== '';
+    };
+
+    // Worth asking once more: lost on the network, or the edge in front of
+    // the backend answered 502 or 504 while it restarted. The backend's own
+    // 503 has a detail (unavailable() in
+    // navi_backend/src/navi/api/routes/dependencies.py) and will not change
+    // in half a second; one with no detail came from the edge. A timeout has
+    // already waited ten seconds and is not asked again.
+    function transient(a) {
+      if (a === 'network') return true;
+      if (a === 'timeout') return false;
+      return a.status === 502 || a.status === 504 || (a.status === 503 && !hasDetail(a.data));
+    }
+
+    // Sent once: a sign out with no answer may still have happened. Home
+    // either way, where the header asks again.
+    function signOut() {
+      if (base === null) return;
+      attempt('POST', '/api/auth/logout').catch(() => {}).then(() => window.location.replace('/'));
+    }
+
+    function showSignedOut() {
+      auth.classList.remove('is-unknown');
+      slot('login').hidden = false;
+      slot('login').href = paths.login;
+      slot('account').hidden = true;
+
+      const box = slot('panel-auth');
+      box.textContent = '';
+      const a = document.createElement('a');
+      a.className = 'nvh-p-primary';
+      a.href = paths.login;
+      a.textContent = 'Log in';
+      box.appendChild(a);
+      publishSession(false, false);
+    }
+
+    // True only when the account actually runs an approved business. The
+    // backend decides this from an active membership and never stores it
+    // (navi_backend/src/navi/repositories/users.py, roles_for), so the header
+    // asks nothing extra and cannot disagree with it.
+    function runsABusiness(identity) {
+      return !!identity && Array.isArray(identity.roles) && identity.roles.indexOf('business') !== -1;
+    }
+
+    /* GET /api/auth/me answers with the account's own fields, flat: id, name,
+       email, phone, the two verified flags and created_at. It carries no roles
+       yet, so this lists no workspaces. It offers the one page that exists,
+       the account page, rather than links to business and creator homes that
+       would answer "page not found". Workspace links return when roles do. */
+    function showSignedIn(identity) {
+      const name = identity.name || identity.email || 'Account';
+
+      auth.classList.remove('is-unknown');
+      slot('login').hidden = true;
+      slot('account').hidden = false;
+      slot('account-name').textContent = name;
+      slot('avatar').textContent = (name.trim()[0] || 'N').toUpperCase();
+
+      menu.textContent = '';
+      const head = document.createElement('p');
+      head.className = 'nvh-menu-head';
+      head.textContent = 'Signed in';
+      menu.appendChild(head);
+      if (identity.email) {
+        const mail = document.createElement('p');
+        mail.className = 'nvh-menu-mail';
+        mail.textContent = identity.email;
+        menu.appendChild(mail);
+      }
+      const acct = document.createElement('a');
+      acct.href = paths.account;
+      acct.setAttribute('role', 'menuitem');
+      acct.textContent = 'My account';
+      menu.appendChild(acct);
+      // Roles are worked out per request by the backend; the header only reads
+      // them. An older backend sends no roles at all, which is why this is a
+      // presence test rather than an assumption about the shape.
+      if (runsABusiness(identity)) {
+        const biz = document.createElement('a');
+        biz.href = paths.businessHome;
+        biz.setAttribute('role', 'menuitem');
+        biz.textContent = 'Your businesses';
+        menu.appendChild(biz);
+      }
+      const sep = document.createElement('div');
+      sep.className = 'nvh-menu-sep';
+      menu.appendChild(sep);
+      const out = document.createElement('button');
+      out.type = 'button';
+      out.className = 'nvh-signout';
+      out.setAttribute('role', 'menuitem');
+      out.textContent = 'Sign out';
+      out.addEventListener('click', signOut);
+      menu.appendChild(out);
+
+      const box = slot('panel-auth');
+      box.textContent = '';
+      const who = document.createElement('span');
+      who.className = 'nvh-p-who';
+      who.textContent = 'Signed in as ' + name;
+      box.appendChild(who);
+      const mAcct = document.createElement('a');
+      mAcct.className = 'nvh-p-secondary';
+      mAcct.href = paths.account;
+      mAcct.textContent = 'My account';
+      box.appendChild(mAcct);
+      if (runsABusiness(identity)) {
+        const mBiz = document.createElement('a');
+        mBiz.className = 'nvh-p-secondary';
+        mBiz.href = paths.businessHome;
+        mBiz.textContent = 'Your businesses';
+        box.appendChild(mBiz);
+      }
+      const mOut = document.createElement('button');
+      mOut.type = 'button';
+      mOut.className = 'nvh-p-secondary';
+      mOut.textContent = 'Sign out';
+      mOut.addEventListener('click', signOut);
+      box.appendChild(mOut);
+      publishSession(true, runsABusiness(identity));
+    }
+
+    async function checkSession() {
+      // Nothing to ask, so no placeholder: render signed out at once.
+      if (base === null) return showSignedOut();
+      try {
+        let res = await attempt('GET', '/api/auth/me');
+        if (transient(res)) {
+          await new Promise(resolve => setTimeout(resolve, RETRY_MIN_MS + Math.random() * RETRY_SPREAD_MS));
+          res = await attempt('GET', '/api/auth/me');
+        }
+        // No answer, or a no: signed out, for the reason in the catch below.
+        if (typeof res === 'string' || !res.ok) return showSignedOut();
+        const identity = res.data;
+        // Signed in means the server returned an account. Roles are not
+        // required: none exist yet, and requiring them would show "Log in"
+        // to everybody who is signed in.
+        if (!identity || !identity.id) return showSignedOut();
+        showSignedIn(identity);
+      } catch (_) {
+        // Could not tell. Signed out is the safe render: it offers a way in
+        // and claims nothing about who this is.
+        showSignedOut();
+      }
+    }
+    checkSession();
+
+    // Back and Forward can show a page kept in the browser's memory, with the
+    // header exactly as it was when that page was left. A page left before
+    // signing in would come back saying "Log in" to somebody signed in, which
+    // looked like Back had signed them out. Ask again whenever that happens.
+    window.addEventListener('pageshow', e => { if (e.persisted) checkSession(); });
+
+    // The account page announces a saved name with the account it now has,
+    // so the menu says the new name without another request.
+    document.addEventListener('navi:account', e => {
+      const identity = e.detail;
+      if (identity && identity.id) showSignedIn(identity);
+    });
+  })();
+  </script>
+</div>
+
+<main id="MainContent" role="main">
+<!-- Navi account: signup block. Generated 2026-11-05 by navi-account/build.mjs.
+     Edit navi-account/src, not this file. Paste the whole fragment into a Custom Liquid
+     (or any HTML) section. Set window.NAVI_ACCOUNT_CONFIG before it to point at the API. -->
+<script>window.NAVI_ACCOUNT_CONFIG = window.NAVI_ACCOUNT_CONFIG || {
+  /* null renders a labelled demo and makes no request.
+     '' calls the same origin. Otherwise an https origin, no trailing slash. */
+  apiBase: null,
+  /* false removes the phone frame in place. */
+  showDeviceFrame: true,
+  /* The four page handles. Blocks link between them; emailed copy references them. */
+  paths: { login: '/pages/login', signup: '/pages/signup', reset: '/pages/reset', account: '/pages/account',
+           business: '/pages/business-onboarding', businessHome: '/pages/business-home' },
+  /* Account screen only: an object with the seven /api/auth/me fields
+     replaces the demo account. Leave null in production. */
+  account: null
+};</script>
+<div class="nvp-stage" data-instant-styles="none" id="nvp-stage-signup">
+  <div class="nvp-device">
+    <div class="nvp-device__glass">
+      <div class="nvp-device__notch" aria-hidden="true"></div>
+      <div class="nvp-device__status" aria-hidden="true"><span>9:41</span><i></i></div>
+
+      <!-- ================= THE APP SCREEN ================= -->
+      <div class="navi-screen" data-instant-styles="none" id="navi-signup" data-screen="signup">
+        <header class="nvs-top">
+          <h2 class="t-page">Create account</h2>
+          <span class="pill pill--demo" data-slot="demo" hidden>Demo<span class="sr-only">. Nothing is sent. No request is made.</span></span>
+        </header>
+
+        <div class="nvs-body">
+          <!-- Step one: one contact field and a password. -->
+          <div class="state state--form" data-state="form">
+            <div class="form-head">
+              <h3 class="t-section" data-heading>Join LetsNavi</h3>
+              <p class="t-support">Use an email address to get a confirmation code. A phone number works for signing in, but LetsNavi cannot text you yet.</p>
+            </div>
+
+            <form class="form" data-form="register" novalidate>
+              <div class="msg" data-slot="message" role="alert"></div>
+
+              <label class="nv-field">
+                <span class="nv-field__label">Email or phone number</span>
+                <span class="field__control">
+                  <input class="nv-field__input" data-field="identifier" name="identifier" type="text"
+                         autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                         maxlength="320" required>
+                </span>
+                <span class="field__error" data-error="identifier" aria-live="polite"></span>
+              </label>
+
+              <label class="nv-field">
+                <span class="nv-field__label">Password</span>
+                <span class="field__control field__control--toggle">
+                  <input class="nv-field__input" data-field="password" name="password" type="password"
+                         autocomplete="new-password" maxlength="256" required>
+                  <button type="button" class="field__toggle" data-action="toggle-password" aria-pressed="false">Show</button>
+                </span>
+                <span class="field__error" data-error="password" aria-live="polite"></span>
+              </label>
+
+              <fieldset class="nv-dob" data-dob>
+                <legend class="nv-field__label">Date of birth</legend>
+                <span class="field__hint">LetsNavi is for people 18 and over. Only the year is kept on your account.</span>
+                <span class="field__error" data-error="date_of_birth" aria-live="polite"></span>
+              </fieldset>
+
+              <!-- One box. While the server has no Terms or Privacy versions in force
+                   it asks the age alone; once GET /api/legal/versions names them it
+                   asks for agreement too, and the versions are sent with sign up. -->
+              <div class="nv-consent">
+                <label class="nv-consent__row">
+                  <input class="nv-consent__box" data-field="consent" name="consent" type="checkbox" required>
+                  <span class="nv-consent__text" data-slot="consent-age">I am 18 or older.</span>
+                  <span class="nv-consent__text" data-slot="consent-terms" hidden>I am 18 or older and agree to the
+                    <a data-legal="terms" target="_blank" rel="noopener">Terms of Service</a> and the
+                    <a data-legal="privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+                </label>
+                <span class="field__error" data-error="consent" aria-live="polite"></span>
+              </div>
+              <p class="t-support" data-slot="create-hint">Create account opens once your date of birth is chosen and the box is ticked.</p>
+
+              <div class="actions">
+                <button type="submit" class="btn btn--primary" data-submit disabled>Create account</button>
+              </div>
+            </form>
+
+            <div class="foot">
+              <p class="t-support">Already have an account? <a data-link="login">Sign in</a></p>
+            </div>
+          </div>
+
+          <!-- Step two: the code. The address is held in memory from step one and
+               never appears in the URL. -->
+          <div class="state state--form" data-state="code" data-mode="sent" hidden>
+            <div class="form-head">
+              <h3 class="t-section" data-heading data-slot="code-title">Enter the code</h3>
+              <p class="t-body lede" data-slot="code-lead"></p>
+            </div>
+
+            <form class="form" data-form="confirm" novalidate>
+              <div class="msg" data-slot="message" role="alert"></div>
+
+              <label class="nv-field" data-slot="code-field">
+                <span class="nv-field__label">Six-digit code</span>
+                <span class="field__control">
+                  <input class="nv-field__input nv-field__input--code" data-field="code" name="code" type="text"
+                         inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6"
+                         required>
+                </span>
+                <span class="field__error" data-error="code" aria-live="polite"></span>
+              </label>
+
+              <div class="actions">
+                <button type="submit" class="btn btn--primary" data-submit data-slot="confirm">Confirm</button>
+                <button type="button" class="btn btn--secondary" data-action="send-code" data-slot="send">Send a new code</button>
+                <a class="btn btn--secondary" data-after data-slot="skip" hidden>Open LetsNavi</a>
+              </div>
+            </form>
+
+            <div class="foot">
+              <p class="t-support" data-slot="code-foot">You can confirm your address later from your account. <a data-after="keep-text">Skip for now</a></p>
+            </div>
+          </div>
+
+          <div class="state" data-state="done" hidden>
+            <div class="state__icon state__icon--ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></svg></div>
+            <h3 class="t-section" data-heading>Email confirmed</h3>
+            <p class="t-body state__lead" data-slot="done-detail"></p>
+            <a class="btn btn--primary" data-after>Open LetsNavi</a>
+          </div>
+
+          <!-- The session behind the code step ended (a 401 on send or confirm). -->
+          <div class="state" data-state="signedOut" hidden>
+            <div class="state__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+            <h3 class="t-section" data-heading>Sign in to continue</h3>
+            <p class="t-body state__lead">Your account was created. Sign in to confirm your email address.</p>
+            <a class="btn btn--primary" data-link="login">Sign in</a>
+          </div>
+
+          <p class="notice t-support" data-slot="notice" aria-live="polite"></p>
+        </div>
+      </div>
+      <!-- =============== END APP SCREEN =============== -->
+
+    </div>
+  </div>
+</div>
+<style>
+.nvp-stage{box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  padding:32px 16px;background:#050505;overflow-x:hidden}
+.nvp-stage *,.nvp-stage *::before,.nvp-stage *::after{box-sizing:border-box}
+.nvp-device{position:relative;box-sizing:border-box;
+  width:min(390px,100%,max(320px,calc((100vh - 64px) * 390 / 844)));
+  width:min(390px,100%,max(320px,calc((100dvh - 64px) * 390 / 844)));
+  aspect-ratio:390/844;padding:12px;border-radius:52px;
+  background:linear-gradient(160deg,#2A2A2E 0%,#101012 46%,#26262A 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.05)}
+.nvp-device__glass{position:relative;height:100%;border-radius:40px;overflow:hidden;
+  display:flex;flex-direction:column;background:#0A0A0A}
+.nvp-device__notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:40%;height:26px;border-radius:0 0 16px 16px;background:#0B0B0D;z-index:3}
+.nvp-device__status{flex:none;height:44px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 28px;pointer-events:none;color:#fff;
+  font:600 13px/1 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.nvp-device__status i{display:inline-block;width:18px;height:9px;border:1px solid rgba(255,255,255,.7);
+  border-radius:3px;vertical-align:middle;position:relative}
+.nvp-device__status i::after{content:"";position:absolute;inset:1.5px;right:4px;background:#fff;border-radius:1px}
+.nvp-device__glass > *{flex:1 1 auto;min-height:0}
+.nvp-device__glass > .nvp-device__status{flex:none}
+.navi-screen{
+  --brand:#FF1238;
+  --brand-soft:#FF1238;
+  --ink:#0A0A0A;
+  --surface:#151515;
+  --surface-raised:#1E1E1E;
+  --text:#E8E8E8;
+  --text-strong:#FFFFFF;
+  --text-muted:#A3A3A3;
+  --line:rgba(255,255,255,.10);
+  --positive:#3ECF8E;
+  --warning:#E8B33C;
+  --on-brand:#0A0A0A;
+  --focus:#FFFFFF;
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --r-input:12px;
+  --r-card:16px;
+  --r-pill:999px;
+  --t-press:100ms;
+  --t-select:160ms;
+}
+.navi-screen{
+  box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;
+  overflow:hidden;background:var(--ink);color:var(--text);font-family:var(--font);
+  font-size:1rem;line-height:1.5;font-weight:500;-webkit-font-smoothing:antialiased;
+  text-align:left}
+.navi-screen *,.navi-screen *::before,.navi-screen *::after{box-sizing:border-box}
+.navi-screen [hidden]{display:none!important}
+.navi-screen :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.navi-screen [tabindex="-1"]:focus{outline:none}
+.navi-screen button,.navi-screen input{font:inherit;color:inherit;margin:0;-webkit-tap-highlight-color:transparent}
+.navi-screen p,.navi-screen h2,.navi-screen h3,.navi-screen h4,.navi-screen h5{margin:0;overflow-wrap:break-word;letter-spacing:normal}
+.navi-screen a{color:var(--text-strong);text-decoration:underline;text-underline-offset:3px}
+.navi-screen svg{width:1.5rem;height:1.5rem;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.navi-screen .t-display{font-size:2rem;line-height:2.375rem;font-weight:700;color:var(--text-strong)}
+.navi-screen .t-page{font-size:1.625rem;line-height:2rem;font-weight:700;color:var(--text-strong)}
+.navi-screen .t-section{font-size:1.25rem;line-height:1.625rem;font-weight:700;color:var(--text-strong)}
+.navi-screen .t-card{font-size:1.0625rem;line-height:1.4375rem;font-weight:600;color:var(--text-strong)}
+.navi-screen .t-body{font-size:1rem;line-height:1.5rem;font-weight:500}
+.navi-screen .t-support{font-size:.875rem;line-height:1.25rem;font-weight:500;color:var(--text-muted)}
+.navi-screen .t-label{font-size:.875rem;line-height:1.125rem;font-weight:600}
+.navi-screen .nvs-top{flex:none;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:12px;padding:16px 16px 8px}
+.navi-screen .nvs-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 16px 24px}
+.navi-screen .nvs-open{margin-left:auto}
+.navi-screen .nvs-top,.navi-screen .nvs-body{width:100%;max-width:28rem;margin-left:auto;margin-right:auto}
+.navi-screen .stack > * + *{margin-top:24px}
+.navi-screen .stack--tight > * + *{margin-top:12px}
+.navi-screen .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){
+  .navi-screen *,.navi-screen *::before,.navi-screen *::after{transition:none!important;animation:none!important}
+  .navi-screen .btn:active{transform:none}
+}
+.navi-screen .nv-group{border:0;margin:0;padding:0;min-width:0}
+.navi-screen .nv-group + .nv-group,.navi-screen .nv-field + .nv-group,.navi-screen .nv-group + .nv-field{margin-top:16px}
+.navi-screen .nv-group legend{padding:0;float:none;width:auto}
+.navi-screen .nv-req{margin-left:6px;font-size:.75rem;line-height:1rem;font-weight:600;color:var(--text-muted)}
+.navi-screen .nv-hint-top{margin-top:0;margin-bottom:12px}
+.navi-screen .nv-choices{display:flex;flex-direction:column;gap:8px;outline:none}
+.navi-screen .nv-choice{display:flex;align-items:center;gap:12px;min-height:3rem;padding:12px 16px;
+  border-radius:var(--r-input);border:1px solid var(--line);background:var(--surface-raised);
+  color:var(--text-strong);cursor:pointer;transition:border-color var(--t-select)}
+.navi-screen .nv-choice input{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--brand);flex:none}
+.navi-screen .nv-choice:has(input:checked){border-color:var(--brand)}
+.navi-screen .nv-choices[aria-invalid="true"] .nv-choice{border-color:var(--warning)}
+.navi-screen .nv-chips{display:flex;flex-wrap:wrap;gap:8px;outline:none}
+.navi-screen .nv-chip{min-height:3rem;padding:8px 16px;border-radius:var(--r-pill);
+  border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;
+  font-size:.875rem;line-height:1.125rem;font-weight:600;
+  transition:background-color var(--t-select),color var(--t-select),border-color var(--t-select)}
+.navi-screen .nv-chip:hover{background:var(--surface)}
+.navi-screen .nv-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.navi-screen .nv-chips[aria-invalid="true"] .nv-chip[aria-pressed="false"]{border-color:rgba(232,179,60,.45)}
+.navi-screen .nv-textarea{min-height:6rem;resize:vertical;font-family:inherit}
+.navi-screen .nv-hours{display:flex;flex-direction:column;gap:12px}
+.navi-screen .nv-day{display:grid;grid-template-columns:6.5rem minmax(0,1fr) auto;align-items:center;gap:8px 12px;
+  padding-bottom:12px;border-bottom:1px solid var(--line)}
+.navi-screen .nv-day:last-child{border-bottom:0;padding-bottom:0}
+.navi-screen .nv-day__name{font-size:.875rem;line-height:1.125rem;font-weight:600;color:var(--text-strong)}
+.navi-screen .nv-day__times{display:flex;align-items:center;gap:8px;min-width:0}
+.navi-screen .nv-day__time{min-height:3rem;padding:8px 10px;min-width:0;color-scheme:dark}
+.navi-screen .nv-day__time[disabled]{opacity:.4}
+.navi-screen .nv-day__closed{display:flex;align-items:center;gap:8px;min-height:3rem;cursor:pointer;
+  font-size:.875rem;line-height:1.125rem;font-weight:600;color:var(--text)}
+.navi-screen .nv-day__closed input{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--brand)}
+.navi-screen .nv-day__error{grid-column:1 / -1;margin-top:0}
+@media (max-width:420px){
+  .navi-screen .nv-day{grid-template-columns:minmax(0,1fr) auto}
+  .navi-screen .nv-day__times{grid-column:1 / -1;grid-row:2}
+}
+.navi-screen .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:3.25rem;padding:12px 16px;border-radius:var(--r-input);border:1px solid transparent;cursor:pointer;
+  font-size:1rem;line-height:1.5rem;font-weight:600;text-align:center;text-decoration:none;
+  transition:background-color var(--t-press),border-color var(--t-press),transform var(--t-press)}
+.navi-screen .btn:active{transform:scale(.985)}
+.navi-screen .btn--primary{background:var(--brand);color:var(--on-brand)}
+.navi-screen .btn--primary:hover{background:var(--brand-soft)}
+.navi-screen .btn--secondary{background:transparent;border-color:var(--line);color:var(--text-strong)}
+.navi-screen .btn--secondary:hover{background:var(--surface)}
+.navi-screen .btn--small{display:inline-flex;width:auto;min-height:3rem;padding:8px 16px;
+  border-radius:var(--r-pill);font-size:.875rem;line-height:1.125rem}
+.navi-screen .btn[disabled],.navi-screen .btn[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
+.navi-screen .btn[aria-busy="true"]{cursor:progress;opacity:.8}
+.navi-screen .btn--primary:hover[disabled]{background:var(--brand)}
+.navi-screen .btn__sub{display:block;width:100%;font-size:.75rem;line-height:1rem;font-weight:600;opacity:.85}
+.navi-screen .link-btn{display:inline-flex;align-items:center;gap:8px;min-height:3rem;
+  margin:-8px 0 -8px -4px;padding:12px 4px;border:0;background:transparent;color:var(--text-muted);
+  cursor:pointer;font-size:.875rem;line-height:1.25rem;font-weight:600;text-align:left;text-decoration:none}
+.navi-screen .link-btn svg{width:1rem;height:1rem}
+.navi-screen .link-btn:hover,.navi-screen .link-btn:active{color:var(--text)}
+.navi-screen a.link-btn{color:var(--text-strong);text-decoration:underline;text-underline-offset:3px}
+.navi-screen .actions > * + *{margin-top:12px}
+.navi-screen .row-actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.navi-screen .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.navi-screen .nv-section > .t-section{margin-bottom:12px}
+.navi-screen .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:400px){.navi-screen .grid2{grid-template-columns:1fr}}
+.navi-screen .empty{display:flex;flex-direction:column;gap:8px;min-height:100%}
+.navi-screen .empty__icon{color:var(--text-muted)}
+.navi-screen .skeleton{border-radius:6px;background:var(--surface-raised)}
+.navi-screen .skeleton--title{width:60%;height:1.5rem}
+.navi-screen .skeleton--line{width:40%;height:1rem;margin-top:8px}
+.navi-screen .nv-rows > .nv-row + .nv-row{border-top:1px solid var(--line)}
+.navi-screen .nv-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0}
+.navi-screen .nv-row__text{flex:1 1 12rem;min-width:0}
+.navi-screen .nv-row__text > * + *{margin-top:4px}
+.navi-screen .nv-row > .status{flex:0 0 auto;margin-left:auto}
+.navi-screen .nv-consent{margin-top:20px}
+.navi-screen .nv-consent__row{display:flex;align-items:flex-start;gap:12px;cursor:pointer;
+  min-height:2.75rem;padding:4px 0}
+.navi-screen .nv-consent__box{flex:0 0 auto;width:1.5rem;height:1.5rem;margin:1px 0 0;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  border:1px solid var(--text-muted);border-radius:6px;background:var(--surface-raised);
+  transition:background-color var(--t-select),border-color var(--t-select)}
+.navi-screen .nv-consent__box:checked{background:var(--brand);border-color:var(--brand)}
+.navi-screen .nv-consent__box:checked::after{content:"";display:block;
+  width:.375rem;height:.75rem;margin:.125rem auto 0;
+  border:solid var(--on-brand);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.navi-screen .nv-consent__box:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.navi-screen .nv-consent__box[aria-invalid="true"]{border-color:var(--warning)}
+.navi-screen .nv-consent__text{font-size:.875rem;line-height:1.375rem;color:var(--text)}
+.navi-screen .nv-consent__text a{color:var(--text-strong);text-decoration:underline;
+  text-underline-offset:2px}
+.navi-screen .nv-consent .field__error{margin-left:2.25rem}
+.navi-screen .nv-legal{margin-top:16px;font-size:.875rem;line-height:1.25rem;color:var(--text-muted)}
+.navi-screen .nv-legal a{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+.navi-screen .nv-dob{border:0;margin:0;padding:0;min-width:0;min-inline-size:0}
+.navi-screen .nv-dob legend{padding:0;float:none;width:auto}
+.navi-screen .nv-field + .nv-dob,.navi-screen .nv-dob + .nv-field{margin-top:16px}
+.navi-screen .nv-dob__row{display:flex;flex-wrap:wrap;gap:8px}
+.navi-screen .nv-dob__part{position:relative;display:block;min-width:0;flex:1 1 4.25rem}
+.navi-screen .nv-dob__part--month{flex:2 1 8rem}
+.navi-screen .nv-dob__part--year{flex:1.4 1 5.25rem}
+.navi-screen .nv-dob__select{font:inherit;font-size:1rem;line-height:1.5rem;font-weight:500;margin:0;padding-left:12px;padding-right:2rem;cursor:pointer;
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color-scheme:dark}
+.navi-screen .nv-dob__part::after{content:"";position:absolute;right:14px;top:50%;
+  width:.45rem;height:.45rem;margin-top:-.35rem;pointer-events:none;
+  border:solid var(--text-muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.navi-screen .nv-dob__words{display:block;margin-top:8px;font-size:1rem;line-height:1.5rem;
+  font-weight:600;color:var(--text-strong)}
+.navi-screen .nv-dob .field__hint{display:block}
+.navi-screen .nv-field{display:block}
+.navi-screen .nv-field + .nv-field{margin-top:16px}
+.navi-screen .nv-field__label{display:block;font-size:.875rem;line-height:1.125rem;font-weight:600;
+  color:var(--text);margin-bottom:8px}
+.navi-screen .field__control{position:relative;display:flex;align-items:stretch}
+.navi-screen .nv-field__input{flex:1 1 auto;min-width:0;width:100%;min-height:3.25rem;padding:12px 16px;
+  border-radius:var(--r-input);border:1px solid var(--line);background:var(--surface-raised);
+  color:var(--text-strong);font-size:1rem;line-height:1.5rem;font-weight:500;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color var(--t-select),background-color var(--t-select)}
+.navi-screen .nv-field__input::placeholder{color:var(--text-muted);opacity:1}
+.navi-screen .nv-field__input:focus{outline:none;border-color:var(--text-strong)}
+.navi-screen .nv-field__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.navi-screen .nv-field__input[aria-invalid="true"]{border-color:var(--warning)}
+.navi-screen .nv-field__input[disabled]{opacity:.6;cursor:not-allowed}
+.navi-screen .nv-field__input--code{font-size:1.625rem;line-height:2rem;font-weight:700;letter-spacing:.35em;
+  text-align:center;font-variant-numeric:tabular-nums}
+.navi-screen .nv-field__input--code::placeholder{letter-spacing:.35em;font-weight:500}
+.navi-screen .field__control--toggle .nv-field__input{padding-right:4.75rem}
+.navi-screen .field__toggle{position:absolute;top:0;right:0;bottom:0;min-width:3rem;padding:0 12px;
+  border:0;background:transparent;color:var(--text-muted);cursor:pointer;
+  font-size:.875rem;line-height:1.125rem;font-weight:600;border-radius:var(--r-input)}
+.navi-screen .field__toggle:hover{color:var(--text)}
+.navi-screen .field__hint{margin-top:8px;font-size:.875rem;line-height:1.25rem;color:var(--text-muted)}
+.navi-screen .field__error{display:flex;align-items:flex-start;gap:8px;margin-top:8px;
+  font-size:.875rem;line-height:1.25rem;font-weight:600;color:var(--warning)}
+.navi-screen .field__error:empty{display:none}
+.navi-screen .field__error svg{width:1.25rem;height:1.25rem}
+.navi-screen .form > * + *{margin-top:16px}
+.navi-screen .form .actions{margin-top:24px}
+.navi-screen .held{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;
+  padding:12px 16px;border-radius:var(--r-input);background:var(--surface);border:1px solid var(--line)}
+.navi-screen .held__value{color:var(--text-strong);font-weight:600;overflow-wrap:anywhere;min-width:0}
+.navi-screen .held__value--phone{overflow-wrap:normal;white-space:nowrap}
+.navi-screen .pill{display:inline-flex;align-items:center;gap:8px;min-height:2rem;padding:4px 12px;
+  border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);
+  font-size:.75rem;line-height:1rem;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.navi-screen .pill--demo{color:var(--warning);border-color:rgba(232,179,60,.35)}
+.navi-screen .pill--demo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warning)}
+.navi-screen .status{display:inline-flex;align-items:center;gap:8px}
+.navi-screen .status--ok{color:var(--positive)}
+.navi-screen .status--ok svg{width:1.25rem;height:1.25rem}
+.navi-screen .status--wait{color:var(--text-muted)}
+.navi-screen .status--alert{color:var(--brand-soft)}
+.navi-screen .identity{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.navi-screen .avatar{flex:none;width:4rem;height:4rem;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line);
+  font-size:1.625rem;line-height:1;font-weight:700;color:var(--text-strong)}
+.navi-screen .identity__text{min-width:0;flex:1 1 12rem}
+.navi-screen .identity__text > * + *{margin-top:4px}
+.navi-screen .nv-name-form{padding:16px;border-radius:var(--r-input);background:var(--surface);border:1px solid var(--line)}
+.navi-screen .nv-username{color:var(--text);overflow-wrap:anywhere}
+.navi-screen .nv-at__sign{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}
+.navi-screen .nv-at .nv-field__input{padding-left:2rem}
+.navi-screen .nv-availability{display:block;min-height:1.25rem}
+.navi-screen .nv-availability:empty{display:none}
+.navi-screen .nv-availability[data-available="yes"]{color:var(--positive)}
+.navi-screen .nv-availability[data-available="no"]{color:var(--text)}
+.navi-screen .link-btn--change svg{display:none}
+.navi-screen .vrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:3rem;padding:12px 0}
+.navi-screen .vrow + .vrow{border-top:1px solid var(--line)}
+.navi-screen .vrow__icon{flex:none;color:var(--text-muted)}
+.navi-screen .vrow__text{flex:1 1 auto;min-width:0}
+.navi-screen .vrow__text > * + *{margin-top:4px}
+.navi-screen .vrow > [data-slot="state"]{flex:0 0 auto;margin-left:auto}
+.navi-screen .vrow__value{color:var(--text);overflow-wrap:anywhere}
+.navi-screen .vrow[data-field="phone"] .vrow__value{overflow-wrap:normal;white-space:nowrap}
+.navi-screen .vrow__value--empty{color:var(--text-muted)}
+.navi-screen .vrow__expand{flex:1 1 100%;padding-top:4px}
+.navi-screen .nv-account-settings > * + *, .navi-screen .nv-account-danger > * + *{margin-top:12px}
+.navi-screen .nv-account-danger{border-top:1px solid var(--line);padding-top:20px}
+.navi-screen .nv-account-danger > .btn{color:var(--brand-soft)}
+.navi-screen .vrow[data-field="phone"] > [data-slot="state"]{display:flex;flex-wrap:wrap;gap:8px}
+.navi-screen .state{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.navi-screen .state--form{display:block}
+.navi-screen .state__icon{color:var(--text-muted);width:3rem;height:3rem;display:flex;
+  align-items:center;justify-content:center;border-radius:50%;background:var(--surface);border:1px solid var(--line)}
+.navi-screen .state__icon--ok{color:var(--positive)}
+.navi-screen .state__icon--warn{color:var(--warning)}
+.navi-screen .state:not(.state--form) .btn{width:auto;min-width:min(12rem,100%);max-width:100%}
+.navi-screen .state:not(.state--form) .btn--small{min-width:0}
+.navi-screen .state__lead,.navi-screen .lede{max-width:34rem;overflow-wrap:anywhere}
+.navi-screen .msg{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;
+  border-radius:var(--r-input);border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.navi-screen .msg:empty{display:none}
+.navi-screen .msg > svg{margin-top:2px;flex:none}
+.navi-screen .msg__text{flex:1 1 auto;min-width:0}
+.navi-screen .msg__text > * + *{margin-top:8px}
+.navi-screen .msg__title{font-size:.875rem;line-height:1.25rem;font-weight:600;color:var(--text-strong)}
+.navi-screen .msg--alert{border-color:rgba(232,179,60,.45)}
+.navi-screen .msg--alert > svg{color:var(--warning)}
+.navi-screen .msg--offline{border-color:var(--line);background:var(--surface-raised)}
+.navi-screen .msg--offline > svg{color:var(--text-muted)}
+.navi-screen .msg--wait{border-color:var(--line)}
+.navi-screen .msg--wait > svg{color:var(--text-muted)}
+.navi-screen .msg--ok{border-color:rgba(62,207,142,.35)}
+.navi-screen .msg--ok > svg{color:var(--positive)}
+.navi-screen .msg .btn--small{margin-top:4px}
+.navi-screen .msg--gap{margin-top:12px}
+.navi-screen .countdown{font-variant-numeric:tabular-nums}
+.navi-screen .notice{margin-top:12px;color:var(--text-muted)}
+.navi-screen .notice:empty{display:none}
+.navi-screen .lede{color:var(--text)}
+.navi-screen .state--form .lede{margin-top:8px}
+.navi-screen .form-head > * + *{margin-top:8px}
+.navi-screen .form-head{margin-bottom:24px}
+.navi-screen .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.navi-screen .foot > * + *{margin-top:8px}
+</style>
+<script>
+"use strict";
+(() => {
+  var __defProp = Object.defineProperty, __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty, __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value2) => key in obj ? __defProp(obj, key, { enumerable: !0, configurable: !0, writable: !0, value: value2 }) : obj[key] = value2, __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      __hasOwnProp.call(b, prop) && __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b))
+        __propIsEnum.call(b, prop) && __defNormalProp(a, prop, b[prop]);
+    return a;
+  }, __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+
+  // src/api/client.ts
+  var WAITS = {
+    login: 60,
+    // 10 per minute per caller
+    register: 60,
+    // 5 per minute per caller
+    verifySend: 60,
+    // 1 per 60 seconds per account and channel
+    forgot: 300,
+    // 1 per 5 minutes per address, 5 per 5 minutes per caller
+    reset: 60,
+    // 10 attempts per minute per caller
+    business: 60,
+    // 5 per minute per account, 10 per minute per address
+    other: 60
+  }, WAIT_MESSAGES = {
+    login: "Too many sign-in attempts from here. You can try again in",
+    register: "Too many accounts were created from here. You can try again in",
+    verifySend: "A code was sent less than a minute ago. You can ask for another in",
+    forgot: "A code was requested for this address recently. You can ask again in",
+    reset: "Too many attempts. You can try again in",
+    business: "Too many applications were sent from here. You can try again in",
+    other: "Too many requests. You can try again in"
+  }, FIELD_NAMES = {
+    identifier: "identifier",
+    password: "password",
+    new_password: "password",
+    current_password: "current_password",
+    code: "code",
+    /* Sign up, letsnavi_app pull request 921. */
+    date_of_birth: "date_of_birth",
+    /* The business application. The backend's loc ends in the column name. */
+    role: "role",
+    name: "name",
+    username: "username",
+    address: "address",
+    navi_categories: "categories",
+    primary_navi_category: "primary",
+    primary_type: "primary_type",
+    description: "description",
+    phone: "phone",
+    website_url: "website_url",
+    located_in: "located_in",
+    price_text: "price_text"
+  };
+  function scrub(message, secrets) {
+    let out = message;
+    for (let s of secrets)
+      if (s) {
+        if (s.length >= 4) out = out.split(s).join("\u2022\u2022\u2022");
+        else if (out.indexOf(s) !== -1) return null;
+      }
+    return out;
+  }
+  function parseDetail(body, secrets) {
+    let fields = {}, message = "";
+    if (body && typeof body == "object") {
+      let detail = body.detail;
+      typeof detail == "string" ? message = detail : Array.isArray(detail) && detail.forEach((item) => {
+        if (!item || typeof item != "object") return;
+        let loc = item.loc || [], msg = String(item.msg || ""), last = String(loc[loc.length - 1] || ""), field = FIELD_NAMES[last];
+        field && !fields[field] && (fields[field] = msg), message || (message = msg);
+      });
+    }
+    return message = scrub(message, secrets) || "", Object.keys(fields).forEach((k) => {
+      let clean = scrub(fields[k], secrets);
+      clean === null ? delete fields[k] : fields[k] = clean;
+    }), { message, fields };
+  }
+  var GENERIC = {
+    400: "LetsNavi could not accept that.",
+    401: "Sign in to continue.",
+    403: "LetsNavi could not accept that.",
+    404: "LetsNavi could not find that.",
+    409: "That is already in use.",
+    422: "Check what you entered."
+  }, TIMEOUT_MS = 1e4, RETRY_MIN_MS = 300, RETRY_SPREAD_MS = 500;
+  function hasDetail(data) {
+    let detail = data && typeof data == "object" ? data.detail : void 0;
+    return detail != null && detail !== "";
+  }
+  function transient(a) {
+    return a === "network" ? !0 : a === "timeout" ? !1 : a.status === 502 || a.status === 504 || a.status === 503 && !hasDetail(a.data);
+  }
+  function createClient(apiBase) {
+    if (apiBase === null) return createDemoClient();
+    let base = String(apiBase).replace(/\/+$/, "");
+    async function attempt(method, path, body) {
+      let controller = new AbortController(), timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+      try {
+        let res = await fetch(base + path, {
+          method,
+          credentials: "include",
+          /* Always from the server: a cached answer could show an account that
+             has since signed out. */
+          cache: method === "GET" ? "no-store" : void 0,
+          signal: controller.signal,
+          headers: body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+          body: body ? JSON.stringify(body) : void 0
+        }), data = null;
+        if (res.status !== 204)
+          try {
+            data = await res.json();
+          } catch (_e) {
+            if (controller.signal.aborted) return "timeout";
+            data = null;
+          }
+        return { status: res.status, ok: res.ok, data };
+      } catch (_e) {
+        return controller.signal.aborted ? "timeout" : "network";
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+    async function call(method, path, body, waitKey, secrets = []) {
+      let res = await attempt(method, path, body);
+      if (method === "GET" && transient(res) && (await new Promise((resolve) => window.setTimeout(resolve, RETRY_MIN_MS + Math.random() * RETRY_SPREAD_MS)), res = await attempt(method, path, body)), res === "network" || res === "timeout") return { kind: "offline" };
+      let data = res.data;
+      if (res.ok) return { kind: "ok", status: res.status, data };
+      if (res.status === 429)
+        return { kind: "wait", status: 429, seconds: WAITS[waitKey], message: WAIT_MESSAGES[waitKey] };
+      let fromBackend = (res.status === 502 || res.status === 503) && hasDetail(data);
+      if (res.status >= 500 && !fromBackend)
+        return { kind: "offline" };
+      let parsed = parseDetail(data, secrets);
+      return {
+        kind: "fail",
+        status: res.status,
+        message: parsed.message || GENERIC[res.status] || "LetsNavi could not complete that.",
+        fields: parsed.fields
+      };
+    }
+    return {
+      isDemo: !1,
+      me: () => call("GET", "/api/auth/me", null, "other"),
+      /* The date goes in the body only, and is scrubbed like a secret so it can
+         never be rendered back from a server message. */
+      register: (identifier, password, extras) => call("POST", "/api/auth/register", __spreadValues({ identifier, password }, extras), "register", [password, extras.date_of_birth]),
+      legalVersions: () => call("GET", "/api/legal/versions", null, "other"),
+      acceptLegal: (terms_version, privacy_version) => call("POST", "/api/legal/accept", { terms_version, privacy_version }, "other"),
+      /* Scrubbed like a secret, as at sign up: the date is never shown back. */
+      setDateOfBirth: (date_of_birth) => call("POST", "/api/me/date-of-birth", { date_of_birth }, "other", [date_of_birth]),
+      login: (identifier, password) => call("POST", "/api/auth/login", { identifier, password }, "login", [password]),
+      logout: () => call("POST", "/api/auth/logout", null, "other"),
+      changePassword: (current_password, new_password) => call("POST", "/api/auth/password", { current_password, new_password }, "other", [current_password, new_password]),
+      setPhone: (password, phone) => call("PUT", "/api/auth/phone", { password, phone }, "other", [password]),
+      deleteAccount: (password) => call("DELETE", "/api/auth/account", { password }, "other", [password]),
+      /* The PUT replaces every field, and a field left out is stored as empty.
+         Sending back exactly what the GET returned, name aside, is what keeps
+         the interests, budget and birthday somebody set in the app. A field the
+         backend adds later is carried through the same way, rather than wiped. */
+      setName: async (name) => {
+        let read = await call("GET", "/api/auth/preferences", null, "other");
+        return read.kind !== "ok" ? read : !read.data || typeof read.data != "object" ? { kind: "offline" } : call("PUT", "/api/auth/preferences", __spreadProps(__spreadValues({}, read.data), { name }), "other");
+      },
+      myPerson: () => call("GET", "/api/people/me", null, "other"),
+      setUsername: (username) => call("PUT", "/api/people/me", { username }, "other"),
+      sendVerification: () => call("POST", "/api/auth/verify/email", null, "verifySend"),
+      confirmVerification: (code) => call("POST", "/api/auth/verify/email/confirm", { code }, "other", [code]),
+      forgotPassword: (identifier) => call("POST", "/api/auth/password/forgot", { identifier }, "forgot"),
+      resetPassword: (identifier, code, new_password) => call("POST", "/api/auth/password/reset", { identifier, code, new_password }, "reset", [code, new_password]),
+      submitBusinessApplication: (body) => call("POST", "/api/business/applications", body, "business"),
+      myApplications: () => call("GET", "/api/business/applications", null, "business"),
+      myBusinesses: () => call("GET", "/api/business/mine", null, "business")
+    };
+  }
+  var DEMO_ACCOUNT = {
+    id: "demo",
+    name: "Jordan Reyes",
+    /* null, not absent: the demo shows the username form the way it will work
+       once the backend has usernames. */
+    username: null,
+    email: "jordan@example.com",
+    phone: "+15550100199",
+    email_verified: !0,
+    phone_verified: !1,
+    created_at: "2026-03-14T18:22:00Z"
+  };
+  function later(value2, ms = 450) {
+    return new Promise((resolve) => window.setTimeout(() => resolve(value2), ms));
+  }
+  function createDemoClient() {
+    let demoAccount = __spreadValues({}, DEMO_ACCOUNT), account = (identifier) => {
+      let isEmail = identifier.indexOf("@") !== -1;
+      return {
+        id: "demo",
+        name: null,
+        email: isEmail ? identifier : null,
+        phone: isEmail ? null : identifier,
+        email_verified: !1,
+        phone_verified: !1,
+        created_at: (/* @__PURE__ */ new Date()).toISOString()
+      };
+    }, session = (identifier) => ({
+      token: "demo",
+      expires_at: new Date(Date.now() + 3600 * 1e3).toISOString(),
+      user: account(identifier),
+      verification_pending: identifier.indexOf("@") !== -1
+    });
+    return {
+      isDemo: !0,
+      me: () => later({ kind: "ok", status: 200, data: demoAccount }, 0),
+      register: (identifier) => later({ kind: "ok", status: 201, data: session(identifier) }),
+      /* The demo shows the longer question, with both policies linked, so the
+         layout is measured at its fullest. Labelled demo versions. */
+      legalVersions: () => later({
+        kind: "ok",
+        status: 200,
+        data: {
+          terms_version: "demo",
+          privacy_version: "demo",
+          terms_url: "https://letsnavi.com/pages/terms-of-service",
+          privacy_url: "https://letsnavi.com/pages/privacy-policy",
+          adult_age: 18
+        }
+      }, 0),
+      acceptLegal: () => later({ kind: "ok", status: 200, data: demoAccount }),
+      setDateOfBirth: () => later({ kind: "ok", status: 200, data: demoAccount }),
+      login: (identifier) => later({ kind: "ok", status: 200, data: session(identifier) }),
+      logout: () => later({ kind: "ok", status: 204, data: null }),
+      changePassword: () => later({ kind: "ok", status: 204, data: null }),
+      setPhone: (_password, phone) => (demoAccount = __spreadProps(__spreadValues({}, demoAccount), { phone, phone_verified: !1 }), later({ kind: "ok", status: 200, data: demoAccount })),
+      deleteAccount: () => later({ kind: "ok", status: 204, data: null }),
+      setName: (name) => (demoAccount = __spreadProps(__spreadValues({}, demoAccount), { name }), later({ kind: "ok", status: 200, data: { name } })),
+      myPerson: () => {
+        var _a;
+        return later({ kind: "ok", status: 200, data: { id: demoAccount.id, username: (_a = demoAccount.username) != null ? _a : null } });
+      },
+      /* A few names are taken, so the demo can show the refusal. */
+      setUsername: (username) => ["navi", "jordan", "jordan.reyes"].indexOf(username) !== -1 && username !== demoAccount.username ? later({ kind: "fail", status: 409, message: "That username is taken.", fields: { username: "That username is taken." } }) : (demoAccount = __spreadProps(__spreadValues({}, demoAccount), { username }), later({ kind: "ok", status: 200, data: { id: demoAccount.id, username } })),
+      sendVerification: () => later({ kind: "ok", status: 202, data: null }),
+      confirmVerification: () => later({ kind: "ok", status: 200, data: __spreadProps(__spreadValues({}, demoAccount), { email_verified: !0 }) }),
+      forgotPassword: () => later({ kind: "ok", status: 202, data: null }),
+      resetPassword: () => later({ kind: "ok", status: 204, data: null }),
+      myApplications: () => later({
+        kind: "ok",
+        status: 200,
+        data: [
+          { id: "DEMO-1", name: "Riverside Coffee Co.", status: "approved", created_at: "2026-09-02T10:00:00Z" },
+          { id: "DEMO-2", name: "The Marquee", status: "needs_changes", created_at: "2026-09-28T10:00:00Z", review_notes: "Send a photo of the front of the venue." }
+        ]
+      }),
+      myBusinesses: () => later({
+        kind: "ok",
+        status: 200,
+        data: [{ id: "DEMO-1", name: "Riverside Coffee Co.", role: "owner", navi_place_id: "demo-place" }]
+      }),
+      submitBusinessApplication: () => later({
+        kind: "ok",
+        status: 201,
+        data: { id: "DEMO-REFERENCE", status: "received", created_at: (/* @__PURE__ */ new Date()).toISOString() }
+      })
+    };
+  }
+
+  // src/lib/config.ts
+  var DEFAULT_APP_URL = "https://app.letsnavi.com", DEFAULT_PATHS = {
+    login: "/pages/login",
+    signup: "/pages/signup",
+    reset: "/pages/reset",
+    account: "/pages/account",
+    business: "/pages/business-onboarding",
+    businessHome: "/pages/business-home",
+    /* Pages, not Shopify policies. The policy fields strip <style>, so a styled
+       block pasted there renders as its own CSS, and the theme's page title
+       keeps a dark ink that the colour presets cannot reach. Both documents are
+       Custom Liquid blocks on ordinary pages instead: navi-terms/. */
+    terms: "/pages/terms-of-service",
+    privacy: "/pages/privacy-policy"
+  };
+  function readThen() {
+    try {
+      let value2 = new URLSearchParams(window.location.search).get("then");
+      return value2 === "business" || value2 === "businessHome" ? value2 : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function afterSignIn(cfg) {
+    let then = readThen();
+    return then === "business" ? { href: cfg.paths.business, label: "Continue listing your business" } : then === "businessHome" ? { href: cfg.paths.businessHome, label: "Go to your businesses" } : { href: cfg.appUrl, label: "Open LetsNavi" };
+  }
+  function readConfig() {
+    let raw = typeof window != "undefined" && window.NAVI_ACCOUNT_CONFIG || {}, paths = __spreadValues(__spreadValues({}, DEFAULT_PATHS), raw.paths || {});
+    return {
+      apiBase: raw.apiBase === void 0 ? null : raw.apiBase,
+      appUrl: typeof raw.appUrl == "string" && raw.appUrl ? raw.appUrl : DEFAULT_APP_URL,
+      showDeviceFrame: raw.showDeviceFrame !== !1,
+      paths,
+      account: raw.account || null
+    };
+  }
+
+  // src/lib/birthdate.ts
+  var MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ];
+  var pad = (n) => (n < 10 ? "0" : "") + n, daysIn = (y, m) => new Date(y, m, 0).getDate();
+  function inWords(y, m, d) {
+    return d + " " + MONTHS[m - 1] + " " + y;
+  }
+  function birthDateField(scope) {
+    let row = document.createElement("span");
+    row.className = "nv-dob__row";
+    let list = (name, label, cls, values) => {
+      let wrap = document.createElement("label");
+      wrap.className = "nv-dob__part" + cls;
+      let sr = document.createElement("span");
+      sr.className = "sr-only", sr.textContent = label;
+      let s = document.createElement("select");
+      return s.className = "nv-field__input nv-dob__select", s.name = "bday-" + name, s.setAttribute("autocomplete", "bday-" + name), s.setAttribute("data-dob-part", name), [["", label]].concat(values).forEach(([v, t]) => {
+        let o = document.createElement("option");
+        o.value = v, o.textContent = t, s.appendChild(o);
+      }), wrap.appendChild(sr), wrap.appendChild(s), row.appendChild(wrap), s;
+    }, now = /* @__PURE__ */ new Date(), days = [];
+    for (let d = 1; d <= 31; d++) days.push([String(d), String(d)]);
+    let years = [];
+    for (let y = now.getFullYear(); y >= now.getFullYear() - 120; y--) years.push([String(y), String(y)]);
+    let day = list("day", "Day", "", days), month = list("month", "Month", " nv-dob__part--month", MONTHS.map((m, i) => [String(i + 1), m])), year = list("year", "Year", " nv-dob__part--year", years);
+    day.setAttribute("data-field", "date_of_birth");
+    let words = document.createElement("output");
+    words.className = "nv-dob__words", words.setAttribute("data-dob-words", ""), words.setAttribute("aria-live", "polite"), scope.querySelector("legend").insertAdjacentElement("afterend", row), row.insertAdjacentElement("afterend", words);
+    let listeners = [], num = (s) => s.value ? Number(s.value) : 0;
+    function sync() {
+      let m = num(month), y = num(year) || 2e3, last = m ? daysIn(y, m) : 31;
+      Array.prototype.forEach.call(day.options, (o) => {
+        o.value && (o.disabled = Number(o.value) > last);
+      }), num(day) > last && (day.value = "");
+      let d = num(day);
+      words.textContent = d && m && num(year) ? inWords(num(year), m, d) : "", words.hidden = !words.textContent;
+    }
+    return [day, month, year].forEach((s) => s.addEventListener("change", () => {
+      sync(), listeners.forEach((fn) => fn());
+    })), sync(), {
+      complete: () => !!(num(day) && num(month) && num(year)),
+      check() {
+        let d = num(day), m = num(month), y = num(year);
+        if (!d || !m || !y) return { ok: !1, value: "", message: "Enter your date of birth." };
+        let value2 = y + "-" + pad(m) + "-" + pad(d), today = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()), oldest = now.getFullYear() - 120 + today.slice(4);
+        return value2 > today || value2 <= oldest ? { ok: !1, value: value2, message: "Enter your real date of birth." } : { ok: !0, value: value2 };
+      },
+      onChange(fn) {
+        listeners.push(fn);
+      },
+      reset() {
+        day.value = "", month.value = "", year.value = "", sync();
+      }
+    };
+  }
+  function naviPage(url, fallback) {
+    return typeof url == "string" && /^https:\/\/letsnavi\.com\/[^\s]*$/.test(url) ? url : fallback;
+  }
+
+  // src/lib/countdown.ts
+  function formatWait(seconds) {
+    let m = Math.floor(seconds / 60), s = seconds % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function startCountdown(target, seconds, render, onDone) {
+    let remaining = seconds, end = Date.now() + seconds * 1e3, timer;
+    target.textContent = render(remaining);
+    let tick = () => {
+      remaining = Math.max(0, Math.round((end - Date.now()) / 1e3)), target.textContent = render(remaining), remaining <= 0 && (timer !== void 0 && window.clearInterval(timer), timer = void 0, onDone());
+    };
+    return timer = window.setInterval(tick, 1e3), {
+      cancel() {
+        timer !== void 0 && window.clearInterval(timer), timer = void 0;
+      },
+      get remaining() {
+        return remaining;
+      }
+    };
+  }
+  function lockButton(button, seconds, label) {
+    button.disabled = !0, button.setAttribute("aria-disabled", "true");
+    let restore = () => {
+      button.disabled = !1, button.removeAttribute("aria-disabled"), button.textContent = label;
+    }, cd = startCountdown(button, seconds, (r) => label + " (" + formatWait(r) + ")", restore);
+    return {
+      cancel() {
+        cd.cancel(), restore();
+      },
+      get remaining() {
+        return cd.remaining;
+      }
+    };
+  }
+
+  // src/lib/dom.ts
+  function el(tag, cls, text) {
+    let n = document.createElement(tag);
+    return cls && (n.className = cls), text != null && (n.textContent = text), n;
+  }
+  function qs(root, sel) {
+    let n = root.querySelector(sel);
+    if (!n) throw new Error("missing element: " + sel);
+    return n;
+  }
+  function qsa(root, sel) {
+    return Array.prototype.slice.call(root.querySelectorAll(sel));
+  }
+  function mount(id, cfg) {
+    let root = document.getElementById(id);
+    if (!root || root.dataset.ready) return null;
+    if (root.dataset.ready = "1", !cfg.showDeviceFrame) {
+      let stage = root.closest(".nvp-stage");
+      stage && stage.parentNode && stage.parentNode.replaceChild(root, stage), fillToViewportBottom(root);
+    }
+    return root;
+  }
+  function fillToViewportBottom(root) {
+    let queued = !1, apply = () => {
+      queued = !1;
+      let top = root.getBoundingClientRect().top + window.scrollY;
+      root.style.minHeight = Math.max(0, Math.round(window.innerHeight - top)) + "px";
+    }, schedule = () => {
+      queued || (queued = !0, requestAnimationFrame(apply));
+    };
+    apply(), window.addEventListener("resize", schedule), window.addEventListener("orientationchange", schedule), window.addEventListener("load", schedule);
+  }
+  function wireLinks(root, paths) {
+    let carried = readThen();
+    qsa(root, "a[data-link]").forEach((a) => {
+      let key = a.getAttribute("data-link");
+      if (!paths[key]) return;
+      let auth = key === "login" || key === "signup" || key === "reset", then = a.getAttribute("data-then") || (auth ? carried : null);
+      a.href = then ? paths[key] + "?then=" + encodeURIComponent(then) : paths[key];
+    });
+  }
+  function wireAfter(root, dest) {
+    qsa(root, "a[data-after]").forEach((a) => {
+      a.href = dest.href, a.getAttribute("data-after") !== "keep-text" && (a.textContent = dest.label);
+    });
+  }
+  function wirePasswordToggles(root) {
+    qsa(root, '[data-action="toggle-password"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        let control = btn.parentElement, input = control && control.querySelector("input");
+        if (!input) return;
+        let show = input.type === "password";
+        input.type = show ? "text" : "password", btn.textContent = show ? "Hide" : "Show", btn.setAttribute("aria-pressed", show ? "true" : "false");
+      });
+    });
+  }
+  function statePanels(root) {
+    let panels = qsa(root, "[data-state]"), notice2 = root.querySelector('[data-slot="notice"]'), first = !0;
+    return function(name, opts = {}) {
+      let target = null;
+      if (panels.forEach((p) => {
+        let match = p.getAttribute("data-state") === name;
+        p.hidden = !match, match && (target = p);
+      }), !target) throw new Error("unknown state: " + name);
+      return notice2 && (notice2.textContent = ""), !first && opts.focus !== !1 && focusHeading(target), first = !1, target;
+    };
+  }
+  function focusHeading(panel) {
+    let h = panel.querySelector("[data-heading]") || panel.querySelector("h2,h3,h4");
+    h && (h.setAttribute("tabindex", "-1"), h.focus());
+  }
+  var ICONS = {
+    alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18.5v.5"/></svg>',
+    offline: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12a10 10 0 0 1 13 0"/><path d="M9 15.5a5 5 0 0 1 6 0"/><path d="M12 19h.01"/></svg>',
+    wait: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></svg>'
+  };
+  function setMessage(slot, spec) {
+    if (slot.textContent = "", slot.className = "msg" + (slot.classList.contains("msg--gap") ? " msg--gap" : ""), !spec) return;
+    slot.classList.add("msg--" + spec.kind), slot.insertAdjacentHTML("afterbegin", ICONS[spec.kind]);
+    let text = el("div", "msg__text");
+    if (spec.title && text.appendChild(el("p", "msg__title", spec.title)), spec.text && text.appendChild(el("p", "t-support", spec.text)), spec.live && text.appendChild(spec.live), spec.action) {
+      let b = el("button", "btn btn--secondary btn--small", spec.action.label);
+      b.type = "button", b.addEventListener("click", spec.action.onClick), text.appendChild(b);
+    }
+    slot.appendChild(text);
+  }
+  function setFieldError(form, field, message) {
+    let input = form.querySelector('[data-field="' + field + '"]'), err = form.querySelector('[data-error="' + field + '"]');
+    if (!(!input || !err)) {
+      if (!err.id) {
+        let screen = form.closest(".navi-screen");
+        err.id = (screen ? screen.id : "navi") + "-" + (form.getAttribute("data-form") || "form") + "-" + field + "-error";
+      }
+      err.textContent = "", message ? (err.insertAdjacentHTML("afterbegin", ICONS.alert), err.appendChild(document.createTextNode(message)), input.setAttribute("aria-invalid", "true"), input.setAttribute("aria-describedby", err.id)) : (input.removeAttribute("aria-invalid"), input.removeAttribute("aria-describedby"));
+    }
+  }
+  function clearFieldErrors(form) {
+    qsa(form, "[data-field]").forEach((i) => setFieldError(form, i.getAttribute("data-field"), null));
+  }
+  function setBusy(form, busy, busyLabel, control) {
+    let submit2 = control || form.querySelector("[data-submit]");
+    qsa(form, "input,button,select").forEach((c) => {
+      busy ? (c.disabled || (c.dataset.wasEnabled = "1"), c.disabled = !0) : c.dataset.wasEnabled && (c.disabled = !1, delete c.dataset.wasEnabled);
+    }), submit2 && (busy ? (submit2.dataset.label = submit2.textContent || "", busyLabel && (submit2.textContent = busyLabel), submit2.setAttribute("aria-busy", "true")) : (submit2.dataset.label && (submit2.textContent = submit2.dataset.label), submit2.removeAttribute("aria-busy")));
+  }
+  function notice(root, text) {
+    let n = root.querySelector('[data-slot="notice"]');
+    n && (n.textContent = text);
+  }
+
+  // src/lib/flow.ts
+  var inFlight = /* @__PURE__ */ new WeakSet();
+  async function submit(opts) {
+    let { form, message } = opts;
+    if (inFlight.has(form)) return;
+    inFlight.add(form), clearFieldErrors(form), setMessage(message, null), setBusy(form, !0, opts.busyLabel, opts.busyControl);
+    let outcome;
+    try {
+      outcome = await opts.request();
+    } finally {
+      setBusy(form, !1, void 0, opts.busyControl), inFlight.delete(form);
+    }
+    switch (outcome.kind) {
+      case "ok":
+        opts.ok(outcome.data, outcome.status);
+        return;
+      case "offline":
+        setMessage(message, {
+          kind: "offline",
+          title: "LetsNavi could not reach the server",
+          text: opts.offlineText || "Nothing was sent and nothing was rejected. Check your connection; what you typed is still here.",
+          action: { label: "Try again", onClick: () => {
+            submit(opts);
+          } }
+        });
+        return;
+      case "wait": {
+        let live = el("p", "t-support"), text = el("span", void 0, outcome.message + " "), clock = el("span", "countdown");
+        live.appendChild(text), live.appendChild(clock), live.appendChild(document.createTextNode("."));
+        let submitBtn = opts.busyControl ? null : form.querySelector("[data-submit]");
+        submitBtn && (submitBtn.disabled = !0, submitBtn.setAttribute("aria-disabled", "true")), setMessage(message, { kind: "wait", title: "Nothing is wrong. Wait a moment.", live }), opts.onWait && opts.onWait(outcome.seconds), startCountdown(clock, outcome.seconds, formatWait, () => {
+          submitBtn && (submitBtn.disabled = !1, submitBtn.removeAttribute("aria-disabled")), setMessage(message, { kind: "ok", text: "You can try again now." }), opts.afterWait && opts.afterWait();
+        });
+        return;
+      }
+      case "fail": {
+        if (opts.fail && opts.fail(outcome)) return;
+        let names = Object.keys(outcome.fields);
+        if (names.length) {
+          names.forEach((n) => setFieldError(form, n, outcome.fields[n]));
+          let first = form.querySelector('[aria-invalid="true"]');
+          first && first.focus();
+          return;
+        }
+        setMessage(message, { kind: "alert", text: outcome.message });
+        return;
+      }
+    }
+  }
+  function report(form, problems) {
+    clearFieldErrors(form);
+    let first = null;
+    return problems.forEach(([field, msg]) => {
+      msg && (setFieldError(form, field, msg), first || (first = form.querySelector('[data-field="' + field + '"]')));
+    }), first ? (first.focus(), !1) : !0;
+  }
+  function value(form, field) {
+    let i = form.querySelector('[data-field="' + field + '"]');
+    return i ? i.value : "";
+  }
+
+  // src/lib/validate.ts
+  var EMAIL = /^[^\s@]+@[^\s@]+$/;
+  function checkIdentifier(raw) {
+    let trimmed = raw.trim();
+    if (!trimmed) return { ok: !1, kind: "email", value: "", message: "Enter your email address or phone number." };
+    if (trimmed.indexOf("@") !== -1)
+      return trimmed.length > 320 ? { ok: !1, kind: "email", value: trimmed, message: "That address is too long." } : EMAIL.test(trimmed) ? { ok: !0, kind: "email", value: trimmed } : { ok: !1, kind: "email", value: trimmed, message: "That does not look like an email address." };
+    let digits = trimmed.replace(/[\s().-]/g, "");
+    return /^\+[1-9]\d{7,14}$/.test(digits) ? { ok: !0, kind: "phone", value: digits } : {
+      ok: !1,
+      kind: "phone",
+      value: digits,
+      message: "Enter a phone number with its country code, like +1 555 010 0199, or an email address."
+    };
+  }
+  function checkPassword(raw, what = "a password") {
+    return raw.length < 1 ? "Enter " + what + "." : raw.length > 256 ? "Passwords can be up to 256 characters." : null;
+  }
+  function checkCode(raw) {
+    let value2 = raw.replace(/\s/g, "");
+    return value2 ? /^\d{6}$/.test(value2) ? { ok: !0, value: value2 } : { ok: !1, value: value2, message: "The code is six digits." } : { ok: !1, value: value2, message: "Enter the six-digit code." };
+  }
+  function phoneLabel(value2) {
+    let m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(value2);
+    return m ? "+1 " + m[1] + " " + m[2] + " " + m[3] : value2;
+  }
+
+  // src/screens/signup.ts
+  function signupScreen(cfg, api) {
+    let mounted = mount("navi-signup", cfg);
+    if (!mounted) return;
+    let root = mounted;
+    wireLinks(root, cfg.paths);
+    let after = afterSignIn(cfg);
+    wireAfter(root, after), wirePasswordToggles(root);
+    let show = statePanels(root);
+    qs(root, '[data-slot="demo"]').hidden = !api.isDemo;
+    let registerForm = qs(root, '[data-form="register"]'), registerMsg = qs(registerForm, '[data-slot="message"]'), codePanel = qs(root, '[data-state="code"]'), confirmForm = qs(root, '[data-form="confirm"]'), confirmMsg = qs(confirmForm, '[data-slot="message"]'), codeField = qs(root, '[data-slot="code-field"]'), codeInput = qs(root, '[data-field="code"]'), confirmBtn = qs(root, '[data-slot="confirm"]'), sendBtn = qs(root, '[data-slot="send"]'), skipLink = qs(root, '[data-slot="skip"]'), codeFoot = qs(root, '[data-slot="code-foot"]'), dob = birthDateField(qs(registerForm, "[data-dob]")), createBtn = qs(registerForm, "[data-submit]"), createHint = qs(registerForm, '[data-slot="create-hint"]'), consentBox = qs(registerForm, '[data-field="consent"]'), consentAge = qs(registerForm, '[data-slot="consent-age"]'), consentTerms = qs(registerForm, '[data-slot="consent-terms"]');
+    function syncCreate() {
+      let ready = dob.complete() && consentBox.checked;
+      createBtn.getAttribute("aria-busy") !== "true" && (createBtn.disabled = !ready, createHint.hidden = ready);
+    }
+    dob.onChange(syncCreate), consentBox.addEventListener("change", syncCreate), syncCreate();
+    let versions = null;
+    function applyVersions(v) {
+      let next = v && v.terms_version && v.privacy_version ? { terms: v.terms_version, privacy: v.privacy_version } : null, changed = JSON.stringify(next) !== JSON.stringify(versions);
+      versions = next, consentAge.hidden = !!next, consentTerms.hidden = !next, v && (qs(consentTerms, '[data-legal="terms"]').href = naviPage(v.terms_url, cfg.paths.terms), qs(consentTerms, '[data-legal="privacy"]').href = naviPage(v.privacy_url, cfg.paths.privacy)), changed && (consentBox.checked = !1), syncCreate();
+    }
+    qs(consentTerms, '[data-legal="terms"]').href = cfg.paths.terms, qs(consentTerms, '[data-legal="privacy"]').href = cfg.paths.privacy;
+    async function loadVersions() {
+      let res = await api.legalVersions();
+      res.kind === "ok" ? applyVersions(res.data) : res.kind === "fail" && (res.status === 404 || res.status === 405) && applyVersions(null);
+    }
+    loadVersions();
+    let contact = "", kind = "email", resendLock = null;
+    show("form");
+    let started = !1;
+    (async () => {
+      if (api.isDemo) return;
+      (await api.me()).kind === "ok" && !started && window.location.replace(after.href);
+    })(), registerForm.addEventListener("submit", (e) => {
+      started = !0, e.preventDefault();
+      let id = checkIdentifier(value(registerForm, "identifier")), password = value(registerForm, "password"), agreed = consentBox.checked, born = dob.check(), asked = versions;
+      if (!report(registerForm, [
+        ["identifier", id.ok ? null : id.message],
+        ["password", checkPassword(password)],
+        ["date_of_birth", born.ok ? null : born.message],
+        ["consent", agreed ? null : asked ? "Confirm you are 18 or older and agree to the Terms of Service and the Privacy Policy." : "Confirm you are 18 or older."]
+      ])) return;
+      let extras = { date_of_birth: born.value };
+      asked && (extras.accepted_terms_version = asked.terms, extras.accepted_privacy_version = asked.privacy), submit({
+        form: registerForm,
+        message: registerMsg,
+        busyLabel: "Creating account",
+        request: () => api.register(id.value, password, extras),
+        ok: (session) => {
+          contact = id.value, kind = id.kind, qs(registerForm, '[data-field="password"]').value = "", kind === "phone" ? enterCodeStep("phone") : session && session.verification_pending ? enterCodeStep("sent") : enterCodeStep("unsent"), api.isDemo && notice(root, "Demo. Nothing was sent. Any six digits confirm.");
+        },
+        fail: (o) => o.status === 422 && !Object.keys(o.fields).length ? (setMessage(registerMsg, { kind: "alert", text: o.message }), loadVersions(), syncCreate(), !0) : (o.fields.date_of_birth && (o.fields.date_of_birth = "Enter your real date of birth."), o.status === 409 ? (setMessage(registerMsg, {
+          kind: "alert",
+          text: o.message,
+          action: { label: "Sign in instead", onClick: () => window.location.assign(cfg.paths.login) }
+        }), !0) : !1)
+      });
+    });
+    function enterCodeStep(mode) {
+      codePanel.setAttribute("data-mode", mode);
+      let title = qs(root, '[data-slot="code-title"]'), lead = qs(root, '[data-slot="code-lead"]'), shown = kind === "phone" ? phoneLabel(contact) : contact;
+      setMessage(confirmMsg, null), codeInput.value = "", mode === "sent" ? (title.textContent = "Enter the code", lead.textContent = "We sent a six-digit code to " + shown + ". Enter it to confirm your address.", codeField.hidden = !1, confirmBtn.hidden = !1, sendBtn.hidden = !1, sendBtn.className = "btn btn--secondary", skipLink.hidden = !0, codeFoot.hidden = !1, lockResend()) : mode === "unsent" ? (title.textContent = "Your account is ready", lead.textContent = "No code was sent yet. Send one to confirm " + shown + ".", codeField.hidden = !0, confirmBtn.hidden = !0, sendBtn.hidden = !1, sendBtn.className = "btn btn--primary", sendBtn.textContent = "Send a code", skipLink.hidden = !1, skipLink.textContent = after.label, codeFoot.hidden = !0) : (title.textContent = "Your account is ready", lead.textContent = "LetsNavi cannot text a code to " + shown + " yet, so there is nothing to confirm today. You can add an email address to your account later.", codeField.hidden = !0, confirmBtn.hidden = !0, sendBtn.hidden = !0, skipLink.hidden = !1, skipLink.className = "btn btn--primary", skipLink.textContent = after.label, codeFoot.hidden = !0), show("code");
+    }
+    function lockResend(seconds = WAITS.verifySend) {
+      resendLock && resendLock.cancel(), resendLock = lockButton(sendBtn, seconds, "Send a new code");
+    }
+    sendBtn.addEventListener("click", () => {
+      submit({
+        form: confirmForm,
+        message: confirmMsg,
+        busyLabel: "Sending",
+        busyControl: sendBtn,
+        request: () => api.sendVerification(),
+        ok: () => {
+          codePanel.getAttribute("data-mode") !== "sent" ? enterCodeStep("sent") : (lockResend(), setMessage(confirmMsg, { kind: "ok", text: "A new code is on its way to " + contact + "." })), codeInput.focus();
+        },
+        onWait: (seconds) => lockResend(seconds),
+        fail: (o) => o.status === 401 ? (show("signedOut"), !0) : o.status === 502 ? (setMessage(confirmMsg, {
+          kind: "alert",
+          title: "The email could not be sent",
+          text: "Your code was saved but the email provider refused it. Sending again is safe.",
+          action: { label: "Try again", onClick: () => sendBtn.click() }
+        }), !0) : o.status === 503 ? (setMessage(confirmMsg, {
+          kind: "alert",
+          title: "LetsNavi cannot send email right now",
+          text: "Your account is ready. You can confirm your address from your account later."
+        }), !0) : !1
+      });
+    }), confirmForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let code = checkCode(codeInput.value);
+      report(confirmForm, [["code", code.ok ? null : code.message]]) && submit({
+        form: confirmForm,
+        message: confirmMsg,
+        busyLabel: "Confirming",
+        request: () => api.confirmVerification(code.value),
+        ok: (profile) => {
+          resendLock && resendLock.cancel();
+          let who = profile && profile.email || contact;
+          qs(root, '[data-slot="done-detail"]').textContent = who + " is confirmed. You are signed in.", show("done"), api.isDemo && notice(root, "Demo. Nothing was sent.");
+        },
+        fail: (o) => o.status === 401 ? (show("signedOut"), !0) : (o.status === 400 && (o.fields.code = o.message), !1)
+      });
+    });
+  }
+
+  // src/main-signup.ts
+  (function() {
+    let cfg = readConfig();
+    signupScreen(cfg, createClient(cfg.apiBase));
+  })();
+})();
+</script>
+
+</main>
+
+<link rel="stylesheet" href="/assets/look/tokens.css">
+<script src="/assets/look/splash.js"></script>
+<!-- NAVI COOKIE BANNER START
+     The theme's banner, unchanged in look. Shopify's Customer Privacy API left
+     with Shopify, so the one answer now lives in a first-party cookie,
+     navi_consent, for a year. Yes starts the Meta Pixel (shell/head.html);
+     no, or no answer, loads nothing from Facebook. A link to #cookies, or
+     anything marked data-nv-cookies-open, asks again. -->
+<div id="nv-cookies" class="nv-cc" role="region" aria-label="Cookie choices" hidden>
+  <div class="nv-cc__card">
+    <p class="nv-cc__text">
+      LetsNavi uses cookies to measure its advertising. Nothing here is needed for the
+      site to work, and you can say no.
+      <a class="nv-cc__link" href="/pages/privacy-policy">Privacy Policy</a>
+    </p>
+    <div class="nv-cc__actions">
+      <button type="button" class="nv-cc__btn" data-nv-cc="accept">Accept</button>
+      <button type="button" class="nv-cc__btn" data-nv-cc="decline">Decline</button>
+    </div>
+  </div>
+</div>
+<style>
+  .nv-cc{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:16px;
+    pointer-events:none;font-family:var(--font-sans)}
+  .nv-cc[hidden]{display:none}
+  .nv-cc__card{box-sizing:border-box;pointer-events:auto;max-width:560px;margin:0 auto;padding:16px;
+    display:flex;flex-direction:column;gap:12px;
+    background:var(--surface);border:1px solid var(--line-alpha);border-radius:var(--radius-medium);
+    box-shadow:var(--shadow-panel)}
+  .nv-cc__text{margin:0;color:var(--text-body);font-size:.875rem;line-height:1.375rem;font-weight:500}
+  .nv-cc__link{color:var(--text);text-decoration:underline;text-underline-offset:2px}
+  .nv-cc__actions{display:flex;gap:8px}
+  .nv-cc__btn{flex:1 1 auto;min-height:2.75rem;padding:0 16px;cursor:pointer;
+    border:1px solid var(--glass-line);border-radius:var(--radius-pill);background:var(--navi-glass);color:var(--text-body);
+    box-shadow:var(--shadow-glass);
+    font:inherit;font-size:.9375rem;font-weight:600}
+  .nv-cc__btn:hover{color:var(--text);border-color:var(--text-secondary)}
+  .nv-cc__btn[data-nv-cc="accept"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-primary)}
+  .nv-cc__btn[data-nv-cc="accept"]:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--on-accent);box-shadow:var(--shadow-primary-hover)}
+  .nv-cc__btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  @media (min-width:600px){
+    .nv-cc__card{flex-direction:row;align-items:center;max-width:720px}
+    .nv-cc__actions{flex:0 0 auto}
+    .nv-cc__btn{flex:0 0 auto}
+  }
+</style>
+<script>
+  (function () {
+    var el = document.getElementById('nv-cookies');
+    if (!el) { return; }
+    var NAME = 'navi_consent';
+
+    function read() {
+      var m = document.cookie.match(/(?:^|;\s*)navi_consent=(yes|no)/);
+      return m ? m[1] : null;
+    }
+    function write(value) {
+      document.cookie = NAME + '=' + value + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+    }
+    function startPixel() {
+      if (typeof window.naviStartPixel === 'function') { window.naviStartPixel(); }
+    }
+    function show() { el.hidden = false; }
+    function answer(yes) {
+      write(yes ? 'yes' : 'no');
+      el.hidden = true;
+      if (yes) { startPixel(); }
+    }
+
+    el.addEventListener('click', function (event) {
+      var action = event.target && event.target.getAttribute('data-nv-cc');
+      if (action === 'accept') { answer(true); }
+      if (action === 'decline') { answer(false); }
+    });
+    document.addEventListener('click', function (event) {
+      var opener = event.target && event.target.closest && event.target.closest('[data-nv-cookies-open]');
+      if (opener) { event.preventDefault(); show(); }
+    });
+
+    if (window.location.hash === '#cookies') { show(); return; }
+    var consent = read();
+    if (consent === 'yes') { startPixel(); return; }
+    if (consent === 'no') { return; }
+    show();
+  })();
+</script>
+<!-- NAVI COOKIE BANNER END -->
+
+</body>
+</html>
