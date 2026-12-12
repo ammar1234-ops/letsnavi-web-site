@@ -1,0 +1,48 @@
+{
+  "id": "demo-music",
+  "status": "scheduled",
+  "title": "Loft Sessions",
+  "description": "A test-only canonical Navi event.",
+  "primary_category": "music",
+  "subtypes": [
+    "concert",
+    "jazz"
+  ],
+  "tags": [
+    {
+      "id": "live-music",
+      "source": "test",
+      "confidence": 1
+    },
+    {
+      "id": "evening",
+      "source": "navi-rule",
+      "confidence": 1
+    },
+    {
+      "id": "under-50",
+      "source": "test",
+      "confidence": 1
+    }
+  ],
+  "schedule": {
+    "start_local": "2026-08-08T20:30:00-05:00",
+    "timezone": "America/Chicago",
+    "duration_minutes": 120
+  },
+  "venue": {
+    "navi_place_id": "plc_test_houston_jazz",
+    "name": "Example music venue",
+    "address": {
+      "city": "Houston",
+      "region": "TX"
+    }
+  },
+  "ticketing": {
+    "offers": [],
+    "price_min": 20,
+    "price_max": 45,
+    "currency": "USD",
+    "availability": "available"
+  }
+}
